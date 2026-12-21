@@ -1,1495 +1,868 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Hyper Car Racing 12 Levels</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        body {
-            background-color: #090d16;
-            color: #f8fafc;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 8px;
-        }
-        .app-container {
-            width: 100%;
-            max-width: 450px;
-            background-color: #1e293b;
-            border-radius: 18px;
-            box-shadow: 0 12px 30px rgba(0,0,0,0.65);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            min-height: 92vh;
-        }
-        header {
-            background: linear-gradient(135deg, #4338ca, #7e22ce);
-            padding: 14px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-        }
-        .wallet-card {
-            background: rgba(15, 23, 42, 0.35);
-            backdrop-filter: blur(6px);
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-top: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid rgba(255,255,255,0.12);
-        }
-        .balance-text {
-            font-size: 12px;
-            color: #e2e8f0;
-        }
-        .balance-amount {
-            font-size: 21px;
-            font-weight: bold;
-            color: #facc15;
-        }
-        .notice-banner {
-            background-color: #b45309;
-            color: #fef3c7;
-            padding: 8px 12px;
-            font-size: 12px;
-            text-align: center;
-            display: none;
-            border-bottom: 2px solid #f59e0b;
-        }
-        nav {
-            display: flex;
-            background-color: #0f172a;
-            border-bottom: 1px solid #334155;
-        }
-        nav button {
-            flex: 1;
-            padding: 11px 4px;
-            background: none;
-            border: none;
-            color: #94a3b8;
-            font-weight: bold;
-            font-size: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        nav button.active {
-            color: #38bdf8;
-            border-bottom: 3px solid #38bdf8;
-            background-color: rgba(56, 189, 248, 0.08);
-        }
-        main {
-            padding: 14px;
-            flex: 1;
-            overflow-y: auto;
-        }
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        .btn {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.2s;
-            margin-top: 8px;
-        }
-        .btn:active:not(:disabled) {
-            transform: scale(0.97);
-        }
-        .btn:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-        }
-        .btn-primary { background-color: #2563eb; color: white; }
-        .btn-success { background-color: #16a34a; color: white; }
-        .btn-warning { background-color: #d97706; color: white; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FunPlay Game Hub Pro & Hyper Racing 24</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: radial-gradient(circle at top, #1e3a5f 0%, #0d1b2a 55%, #060d16 100%); color: #f8fafc; min-height: 100vh; overflow-x: hidden; }
+  .screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; width: 100%; padding: 12px 10px 26px; margin: 0 auto; }
+  .screen.active { display: flex; }
+  .screen.scroll-screen { justify-content: flex-start; }
 
-        /* Hero Car & Level Card */
-        .hero-card {
-            background: linear-gradient(145deg, #172554, #312e81);
-            border: 1px solid #6366f1;
-            border-radius: 16px;
-            padding: 15px;
-            text-align: center;
-            margin-bottom: 14px;
-            box-shadow: 0 6px 18px rgba(49, 46, 129, 0.4);
-        }
-        .level-selector-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(15, 23, 42, 0.75);
-            padding: 8px 12px;
-            border-radius: 10px;
-            margin: 10px 0;
-            border: 1px solid #38bdf8;
-        }
-        .lvl-nav-btn {
-            background: #2563eb;
-            color: white;
-            border: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 16px;
-            cursor: pointer;
-        }
-        .lvl-nav-btn:disabled {
-            background: #334155;
-            color: #64748b;
-            cursor: not-allowed;
-        }
-        .selected-preview {
-            display: flex;
-            justify-content: space-around;
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 10px;
-            padding: 9px;
-            margin: 10px 0;
-            font-size: 11px;
-            color: #cbd5e1;
-        }
-        .selected-preview div span {
-            display: block;
-            font-size: 12px;
-            font-weight: bold;
-            color: #38bdf8;
-            margin-top: 2px;
-        }
+  .overlay { position: fixed; inset: 0; background: rgba(6, 13, 22, 0.96); backdrop-filter: blur(8px); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 60; text-align: center; padding: 20px; }
+  .overlay.active { display: flex; }
+  h1 { font-size: 28px; color: #facc15; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; text-shadow: 0 4px 15px rgba(250,204,21,0.4); }
+  .sub { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
+  .sound-btn, .btn-sm { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 12px; border-radius: 18px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .mode-btn { width: 290px; padding: 12px 16px; margin: 6px 0; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; color: #0f172a; cursor: pointer; background: linear-gradient(135deg, #fde047, #f59e0b); display: flex; align-items: center; justify-content: space-between; }
+  .mode-btn.team-btn { background: linear-gradient(135deg, #38bdf8, #818cf8); color: #fff; }
+  .mode-btn.back-btn { background: rgba(255,255,255,0.14); color: #fff; justify-content: center; margin-top: 10px; }
+  .m-icon { background: rgba(0,0,0,0.15); padding: 3px 8px; border-radius: 8px; font-size: 13px; }
 
-        /* Shop Sub-tabs */
-        .shop-tabs {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-        .shop-tab-btn {
-            flex: 1;
-            padding: 8px;
-            border-radius: 8px;
-            border: 1px solid #334155;
-            background: #0f172a;
-            color: #cbd5e1;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .shop-tab-btn.active {
-            background: #2563eb;
-            color: white;
-            border-color: #3b82f6;
-        }
-        .shop-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        .shop-item {
-            background-color: #334155;
-            border-radius: 12px;
-            padding: 11px;
-            text-align: center;
-            border: 2px solid transparent;
-        }
-        .shop-item.equipped {
-            border-color: #22c55e;
-            background-color: #1e293b;
-        }
-        .shop-icon {
-            font-size: 30px;
-            margin-bottom: 5px;
-        }
-        .shop-name {
-            font-size: 12px;
-            font-weight: bold;
-            color: #f8fafc;
-        }
-        .shop-meta {
-            font-size: 11px;
-            color: #94a3b8;
-            margin: 4px 0 8px;
-        }
-        .shop-btn {
-            width: 100%;
-            padding: 7px;
-            border: none;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+  .top-bar { width: 100%; max-width: 420px; margin: 0 auto 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .status-txt { font-size: 12px; font-weight: 700; color: #fde047; flex: 1; text-align: center; }
 
-        /* Full Screen Racing Overlay */
-        #racingFullscreen {
-            position: fixed;
-            inset: 0;
-            background: #090d16;
-            z-index: 2000;
-            display: none;
-            flex-direction: column;
-        }
-        .race-hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
-            z-index: 10;
-            pointer-events: none;
-        }
-        .hud-top-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .hud-badges {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        .hud-pill {
-            background: rgba(15, 23, 42, 0.9);
-            border: 1px solid #38bdf8;
-            color: #f8fafc;
-            padding: 5px 10px;
-            border-radius: 16px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        .exit-race-btn {
-            pointer-events: auto;
-            background: #dc2626;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        .progress-track {
-            width: 100%;
-            height: 10px;
-            background: rgba(30, 41, 59, 0.9);
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid #475569;
-        }
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, #22c55e, #facc15);
-            transition: width 0.1s linear;
-        }
-        #gameCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
+  .hub-wallet { width: 100%; max-width: 400px; margin: 0 auto 12px; background: linear-gradient(135deg, rgba(67,56,202,0.92), rgba(126,34,206,0.92)); border: 1px solid rgba(255,255,255,0.22); border-radius: 16px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
+  .hub-wallet-bal { font-size: 20px; font-weight: 900; color: #facc15; }
+  .hub-wallet-actions { display: flex; gap: 6px; }
+  .mini-pill { background: rgba(15,23,42,0.65); border: 1px solid rgba(255,255,255,0.28); color: #fff; padding: 6px 10px; border-radius: 14px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .mini-pill.gold { background: #f59e0b; color: #0f172a; border-color: #fde047; }
 
-        /* Controls: Steering Left, Brake & Power Right */
-        .race-controls {
-            position: absolute;
-            bottom: 16px;
-            left: 14px;
-            right: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            z-index: 10;
-            pointer-events: none;
-        }
-        #steeringWheel {
-            pointer-events: auto;
-            width: 112px;
-            height: 112px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #1e293b 35%, #090d16 72%);
-            border: 10px solid #475569;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.8), inset 0 0 12px rgba(56,189,248,0.5);
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            touch-action: none;
-        }
-        #steeringWheel::before {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 10px;
-            background: #64748b;
-        }
-        #steeringWheel::after {
-            content: '';
-            position: absolute;
-            width: 10px;
-            height: 50%;
-            bottom: 0;
-            background: #64748b;
-        }
-        .wheel-center {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: #38bdf8;
-            z-index: 2;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 14px;
-            color: #0f172a;
-            font-weight: bold;
-        }
+  .hub-grid { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; max-width: 400px; margin: 4px auto 14px; }
+  .game-card { background: linear-gradient(135deg, #1e293b, #0f172a); border: 2px solid #334155; border-radius: 15px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; box-shadow: 0 6px 16px rgba(0,0,0,0.45); }
+  .game-card:active { transform: scale(0.96); }
+  .game-card.racing { border-color: #38bdf8; background: linear-gradient(135deg, #312e81, #0f172a); }
+  .game-card.ludo { border-color: #facc15; background: linear-gradient(135deg, #1e3a8a, #0f172a); }
+  .game-card.carrom { border-color: #fbbf24; background: linear-gradient(135deg, #78350f, #0f172a); }
+  .game-card.bubble { border-color: #e879f9; background: linear-gradient(135deg, #581c87, #0f172a); }
+  .game-card.chess { border-color: #a3e635; background: linear-gradient(135deg, #365314, #0f172a); }
+  .g-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .g-info h3 { font-size: 16px; color: #fff; margin-bottom: 2px; }
+  .g-info span { font-size: 11px; color: #cbd5e1; }
+  .g-badge { margin-left: auto; background: #facc15; color: #0f172a; padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 900; }
 
-        .pedals-group {
-            pointer-events: auto;
-            display: flex;
-            gap: 10px;
-            align-items: flex-end;
-        }
-        #brakePedal {
-            width: 74px;
-            height: 92px;
-            border-radius: 14px;
-            background: linear-gradient(180deg, #ef4444, #991b1b);
-            border: 3px solid #fca5a5;
-            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.5);
-            color: white;
-            font-weight: bold;
-            font-size: 13px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            touch-action: none;
-        }
-        #brakePedal.pressed {
-            transform: scale(0.92);
-            background: #7f1d1d;
-            border-color: #fef2f2;
-        }
-        #powerPedal {
-            width: 84px;
-            height: 118px;
-            border-radius: 16px;
-            background: linear-gradient(180deg, #22c55e, #15803d);
-            border: 3px solid #86efac;
-            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.55);
-            color: white;
-            font-weight: bold;
-            font-size: 14px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            touch-action: none;
-        }
-        #powerPedal.pressed {
-            transform: scale(0.93);
-            background: linear-gradient(180deg, #f59e0b, #d97706);
-            border-color: #fde047;
-        }
+  /* LUDO */
+  .dice-row { width: 100%; max-width: 410px; margin: 6px auto; display: flex; justify-content: space-between; gap: 10px; }
+  .player-dock { display: flex; align-items: center; gap: 10px; background: rgba(15,23,42,0.85); padding: 6px 10px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.15); opacity: 0.35; min-width: 142px; }
+  .player-dock.right { flex-direction: row-reverse; text-align: right; }
+  .player-dock.hidden { visibility: hidden; }
+  .player-dock.active { opacity: 1; border-color: #fde047; box-shadow: 0 0 18px rgba(250,204,21,0.75); }
+  .corner-dice { width: 46px; height: 46px; background: #fff; border: 3px solid #94a3b8; border-radius: 10px; font-size: 28px; color: #0f172a; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .corner-dice.rolling { animation: spin 0.3s linear infinite; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  .p-name { font-size: 12px; font-weight: 900; }
+  .p-sub { font-size: 10px; color: #cbd5e1; }
+  #ludoWrap { width: 94vw; max-width: 400px; aspect-ratio: 1/1; margin: 6px auto; background: #fff; border: 5px solid #1e293b; border-radius: 12px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.65); }
+  #ludoCanvas { width: 100%; height: 100%; display: block; }
 
-        /* Level Win / Accident Overlay inside Race */
-        #raceResultOverlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(9, 13, 22, 0.9);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 30;
-            padding: 20px;
-        }
-        .result-box {
-            background: #1e293b;
-            border: 2px solid #facc15;
-            border-radius: 18px;
-            padding: 24px 20px;
-            width: 100%;
-            max-width: 340px;
-            text-align: center;
-            box-shadow: 0 0 30px rgba(250, 204, 21, 0.35);
-        }
-        .result-box.crash-box {
-            border-color: #ef4444;
-            box-shadow: 0 0 30px rgba(239, 68, 68, 0.45);
-        }
+  /* CARROM PRO */
+  .cr-bar { width: 94vw; max-width: 392px; margin: 5px auto; display: flex; justify-content: space-between; align-items: center; background: rgba(15,23,42,0.88); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: bold; }
+  .cr-bar.active { border-color: #facc15; box-shadow: 0 0 14px rgba(250,204,21,0.55); }
+  .cr-swap-btn { background: linear-gradient(135deg, #6366f1, #818cf8); border: none; color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  #carromWrap { width: 94vw; max-width: 392px; aspect-ratio: 1/1; margin: 6px auto; border: 7px solid #451a03; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 35px rgba(0,0,0,0.75); touch-action: none; }
+  #carromCanvas { width: 100%; height: 100%; display: block; background: #e8c589; }
+  .cr-move-row { width: 94vw; max-width: 392px; margin: 4px auto; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(15,23,42,0.72); border: 1px solid rgba(250,204,21,0.35); }
+  .cr-move-row.hidden { display: none; }
+  .cr-move-lbl { font-size: 12px; color: #fde047; font-weight: 700; white-space: nowrap; }
+  .cr-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 6px; background: rgba(255,255,255,0.22); outline: none; }
+  .cr-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #facc15; border: 2px solid #fff; cursor: pointer; box-shadow: 0 0 10px rgba(250,204,21,0.7); }
 
-        /* Forms & Modals */
-        .form-group {
-            margin-bottom: 14px;
-            text-align: left;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            color: #cbd5e1;
-            margin-bottom: 5px;
-        }
-        .form-control {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            border: 1px solid #475569;
-            background-color: #0f172a;
-            color: white;
-            font-size: 14px;
-        }
-        .modal {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(0,0,0,0.85);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 3000;
-            visibility: hidden;
-            opacity: 0;
-            transition: 0.25s;
-        }
-        .modal.active {
-            visibility: visible;
-            opacity: 1;
-        }
-        .modal-content {
-            background-color: #1e293b;
-            padding: 22px;
-            border-radius: 14px;
-            text-align: center;
-            width: 86%;
-            max-width: 350px;
-            border: 1px solid #38bdf8;
-        }
-    </style>
+  /* CHESS PRO */
+  .chess-bar { width: 94vw; max-width: 390px; margin: 5px auto; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; min-height: 36px; }
+  .chess-cap { font-size: 16px; letter-spacing: 1px; color: #fde047; flex: 1; text-align: right; overflow: hidden; white-space: nowrap; }
+  .chess-pts { background: #16a34a; color: #fff; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold; margin-left: 8px; }
+  #chessBoard { display: grid; grid-template-columns: repeat(8, 1fr); width: 94vw; max-width: 390px; aspect-ratio: 1/1; margin: 6px auto; border: 5px solid #451a03; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.65); }
+  .csq { display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 8vw, 38px); cursor: pointer; position: relative; }
+  .csq.light { background: #eeeed2; color: #111; }
+  .csq.dark { background: #769656; color: #111; }
+  .csq.sel { background: #facc15 !important; }
+  .csq.hint::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: rgba(15,23,42,0.45); position: absolute; }
+
+  /* BUBBLE SHOOTER - FULL SCREEN */
+  #bubbleScreen { padding: 4px 4px 6px; justify-content: flex-start; gap: 4px; height: 100vh; min-height: 100vh; overflow: hidden; }
+  #bubbleScreen .top-bar { max-width: 100%; width: 100%; padding: 0 4px; margin-bottom: 2px; }
+  #bubbleStage { position: relative; width: 100%; flex: 1; min-height: 0; display: flex; }
+  #bubbleCanvas { width: 100%; height: 100%; max-width: 100%; aspect-ratio: auto; margin: 0; border-radius: 12px; border: 2px solid #a855f7; background: #090d16; touch-action: none; display: block; }
+  #bubbleRoundOverlay { position: absolute; inset: 0; background: rgba(6, 13, 22, 0.88); border-radius: 12px; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; z-index: 12; }
+  #bubbleRoundOverlay.active { display: flex; }
+  .lvl-chip { background: rgba(15,23,42,0.9); border: 1px solid #38bdf8; color: #f8fafc; padding: 6px 10px; border-radius: 16px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+
+  /* RACING GARAGE & FULLSCREEN */
+  .hero-card { width: 100%; max-width: 410px; margin: 0 auto 14px; background: linear-gradient(145deg, #172554, #312e81); border: 1px solid #6366f1; border-radius: 16px; padding: 15px; text-align: center; box-shadow: 0 6px 18px rgba(49, 46, 129, 0.4); }
+  .level-selector-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.75); padding: 8px 12px; border-radius: 10px; margin: 10px 0; border: 1px solid #38bdf8; }
+  .lvl-nav-btn { background: #2563eb; color: white; border: none; width: 32px; height: 32px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+  .lvl-nav-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+  .selected-preview { display: flex; justify-content: space-around; background: rgba(15, 23, 42, 0.6); border-radius: 10px; padding: 9px; margin: 10px 0; font-size: 11px; color: #cbd5e1; }
+  .selected-preview div span { display: block; font-size: 12px; font-weight: bold; color: #38bdf8; margin-top: 2px; }
+  .shop-tabs { display: flex; gap: 6px; width: 100%; max-width: 410px; margin: 0 auto 12px; }
+  .shop-tab-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .shop-tab-btn.active { background: #2563eb; color: white; border-color: #3b82f6; }
+  .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; max-width: 410px; margin: 0 auto; }
+  .shop-item { background-color: #334155; border-radius: 12px; padding: 11px; text-align: center; border: 2px solid transparent; }
+  .shop-item.equipped { border-color: #22c55e; background-color: #1e293b; }
+  .shop-icon { font-size: 30px; margin-bottom: 5px; }
+  .shop-name { font-size: 12px; font-weight: bold; color: #f8fafc; }
+  .shop-meta { font-size: 11px; color: #94a3b8; margin: 4px 0 8px; }
+  .shop-btn { width: 100%; padding: 7px; border: none; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-success { background-color: #16a34a; color: white; }
+  .btn-primary { background-color: #2563eb; color: white; }
+  .btn-warning { background-color: #d97706; color: white; }
+
+  #racingFullscreen { position: fixed; inset: 0; background: #090d16; z-index: 2000; display: none; flex-direction: column; }
+  .race-hud { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent); z-index: 10; pointer-events: none; }
+  .hud-top-row { display: flex; justify-content: space-between; align-items: center; }
+  .hud-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hud-pill { background: rgba(15, 23, 42, 0.9); border: 1px solid #38bdf8; color: #f8fafc; padding: 5px 10px; border-radius: 16px; font-size: 12px; font-weight: bold; }
+  .exit-race-btn { pointer-events: auto; background: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
+  .progress-track { width: 100%; height: 10px; background: rgba(30, 41, 59, 0.9); border-radius: 10px; overflow: hidden; border: 1px solid #475569; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #facc15); transition: width 0.1s linear; }
+  #gameCanvas { width: 100%; height: 100%; display: block; }
+  .race-controls { position: absolute; bottom: 16px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 10; pointer-events: none; }
+  #steeringWheel { pointer-events: auto; width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle, #1e293b 35%, #090d16 72%); border: 10px solid #475569; box-shadow: 0 6px 20px rgba(0,0,0,0.8), inset 0 0 12px rgba(56,189,248,0.5); position: relative; display: flex; justify-content: center; align-items: center; touch-action: none; }
+  #steeringWheel::before { content: ''; position: absolute; width: 100%; height: 10px; background: #64748b; }
+  #steeringWheel::after { content: ''; position: absolute; width: 10px; height: 50%; bottom: 0; background: #64748b; }
+  .wheel-center { width: 34px; height: 34px; border-radius: 50%; background: #38bdf8; z-index: 2; display: flex; justify-content: center; align-items: center; font-size: 14px; color: #0f172a; font-weight: bold; }
+  .pedals-group { pointer-events: auto; display: flex; gap: 10px; align-items: flex-end; }
+  #brakePedal { width: 74px; height: 92px; border-radius: 14px; background: linear-gradient(180deg, #ef4444, #991b1b); border: 3px solid #fca5a5; color: white; font-weight: bold; font-size: 13px; display: flex; flex-direction: column; justify-content: center; align-items: center; touch-action: none; }
+  #brakePedal.pressed { transform: scale(0.92); background: #7f1d1d; border-color: #fef2f2; }
+  #powerPedal { width: 84px; height: 118px; border-radius: 16px; background: linear-gradient(180deg, #22c55e, #15803d); border: 3px solid #86efac; color: white; font-weight: bold; font-size: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; touch-action: none; }
+  #powerPedal.pressed { transform: scale(0.93); background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #fde047; }
+
+  #raceResultOverlay { position: absolute; inset: 0; background: rgba(9, 13, 22, 0.9); display: none; justify-content: center; align-items: center; z-index: 30; padding: 20px; }
+  .result-box { background: #1e293b; border: 2px solid #facc15; border-radius: 18px; padding: 24px 20px; width: 100%; max-width: 340px; text-align: center; box-shadow: 0 0 30px rgba(250, 204, 21, 0.35); }
+  .result-box.crash-box { border-color: #ef4444; box-shadow: 0 0 30px rgba(239, 68, 68, 0.45); }
+
+  .form-box { width: 100%; max-width: 400px; margin: 0 auto; background: rgba(15,23,42,0.85); border: 1px solid #334155; border-radius: 16px; padding: 16px; }
+  .form-control { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin: 6px 0 12px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 3000; visibility: hidden; opacity: 0; transition: 0.25s; }
+  .modal.active { visibility: visible; opacity: 1; }
+  .modal-content { background: #1e293b; padding: 22px; border-radius: 14px; text-align: center; width: 86%; max-width: 350px; border: 1px solid #38bdf8; }
+</style>
 </head>
 <body>
 
-<div class="app-container">
-    <header>
-        <h2 style="font-size: 17px;">🏁 হাইপার কার রেসিং (১২ লেভেল)</h2>
-        <div class="wallet-card">
-            <div>
-                <div class="balance-text">মোট কয়েন / ব্যালেন্স</div>
-                <div class="balance-amount">🪙 <span id="userBalance">0</span></div>
-            </div>
-            <button class="btn btn-warning" style="width: auto; padding: 7px 12px; margin:0; font-size: 13px;" onclick="switchTab('withdraw')">উইথড্র</button>
-        </div>
-    </header>
-
-    <div id="processingNotice" class="notice-banner">
-        ⚠️ আপনার একটি উইথড্রয়াল রিকোয়েস্ট প্রসেসিংয়ে আছে। এটি সম্পন্ন হতে ১০ দিন সময় লাগবে।
+<div class="screen scroll-screen active" id="hubScreen">
+  <div class="hub-wallet">
+    <div>
+      <div style="font-size:11px; color:#e2e8f0;">মোট কয়েন / ব্যালেন্স</div>
+      <div class="hub-wallet-bal">🪙 <span id="userBalance">0</span></div>
     </div>
-
-    <nav>
-        <button id="nav-games" class="active" onclick="switchTab('games')">🏎️ রেস ও শপ</button>
-        <button id="nav-watch" onclick="switchTab('watch')">📺 অ্যাড দেখুন</button>
-        <button id="nav-withdraw" onclick="switchTab('withdraw')">৳ উইথড্র</button>
-        <button id="nav-profile" onclick="switchTab('profile')">👤 প্রোফাইল</button>
-    </nav>
-
-    <main>
-        <!-- Tab 1: Car Game & Shop -->
-        <div id="tab-games" class="tab-content active">
-            <div class="hero-card">
-                <div style="font-size: 40px;" id="heroCarEmoji">🏎️</div>
-                <h3 style="font-size: 16px; color: #f8fafc; margin-top: 3px;">লং-ট্র্যাক হাইপার রেসিং</h3>
-                <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">লেভেল জিতলে অ্যাড আসবে; অ্যাড শেষ হলেই পরের লেভেলে যাওয়া যাবে!</p>
-                
-                <!-- Level Selector (1 to 12) -->
-                <div class="level-selector-bar">
-                    <button class="lvl-nav-btn" id="prevLvlBtn" onclick="changeSelectedLevel(-1)">◀</button>
-                    <div>
-                        <div style="font-size: 15px; font-weight: bold; color: #facc15;">লেভেল <span id="selectedLevelText">1</span> / 12</div>
-                        <div style="font-size: 11px; color: #94a3b8;" id="levelDifficultyText">লং ট্র্যাক • ২ প্রতিদ্বন্দ্বী গাড়ি</div>
-                    </div>
-                    <button class="lvl-nav-btn" id="nextLvlBtn" onclick="changeSelectedLevel(1)">▶</button>
-                </div>
-
-                <div class="selected-preview">
-                    <div>গাড়ি<span id="currentCarLabel">Ferrari SF90</span></div>
-                    <div>ডিজাইন<span id="currentDesignLabel">Carbon Pro</span></div>
-                    <div>রোড<span id="currentRoadLabel">সিটি হাইওয়ে</span></div>
-                </div>
-
-                <button class="btn btn-success" style="font-size: 16px; padding: 13px;" onclick="startRacingGame()">
-                    ▶️ লেভেল <span id="startBtnLvl">1</span> শুরু করুন
-                </button>
-            </div>
-
-            <!-- Shop Section -->
-            <h4 style="font-size: 14px; color: #38bdf8; margin-bottom: 8px;">🛒 কয়েন দিয়ে নতুন সুপারকার, ডিজাইন ও রোড কিনুন</h4>
-            <div class="shop-tabs">
-                <button id="shopTab-cars" class="shop-tab-btn active" onclick="switchShopTab('cars')">🏎️ নতুন গাড়ি</button>
-                <button id="shopTab-designs" class="shop-tab-btn" onclick="switchShopTab('designs')">🎨 ডিজাইন</button>
-                <button id="shopTab-roads" class="shop-tab-btn" onclick="switchShopTab('roads')">🛣️ নতুন রোড</button>
-            </div>
-
-            <div id="shopItemsGrid" class="shop-grid"></div>
-        </div>
-
-        <!-- Tab 2: Watch Ads -->
-        <div id="tab-watch" class="tab-content">
-            <div style="text-align: center; padding: 20px 10px;">
-                <h3 style="color: #38bdf8; margin-bottom: 10px;">ভিডিও দেখে কয়েন জমান</h3>
-                <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 12px; line-height: 1.5;">
-                    নিচের বাটনে চাপ দিলে একটি ভিডিও বিজ্ঞাপন চালু হবে। বিজ্ঞাপনটি সম্পূর্ণ দেখা শেষ হলে আপনার ওয়ালেটে <b>১০ কয়েন</b> যোগ হবে।
-                </p>
-                <div style="background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 12px; color: #94a3b8; margin-bottom: 18px;">
-                    ℹ️ প্রতিটি অ্যাড শেষে আপনি পুনরায় বাটনে চাপ দিয়ে পরের অ্যাড দেখতে পারবেন।
-                </div>
-                <div style="font-size: 52px; margin-bottom: 16px;">🎬</div>
-                <button class="btn btn-success" style="font-size: 17px; padding: 14px;" onclick="showAdmobRewardedAd('manual')">
-                    ভিডিও অ্যাড দেখুন (+১০ কয়েন)
-                </button>
-            </div>
-        </div>
-
-        <!-- Tab 3: Withdraw -->
-        <div id="tab-withdraw" class="tab-content">
-            <h3 style="margin-bottom: 15px; font-size: 16px; color: #38bdf8;">পেমেন্ট উইথড্র রিকোয়েস্ট</h3>
-            
-            <div class="form-group">
-                <label>পেমেন্ট মেথড সিলেক্ট করুন</label>
-                <select id="paymentMethod" class="form-control">
-                    <option value="bKash">বিকাশ (bKash)</option>
-                    <option value="Nagad">নগদ (Nagad)</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>বিকাশ/নগদ অ্যাকাউন্ট নম্বর</label>
-                <input type="number" id="withdrawAccount" class="form-control" placeholder="01XXXXXXXXX">
-            </div>
-
-            <div class="form-group">
-                <label>উইথড্র অ্যামাউন্ট (কয়েন / টাকা)</label>
-                <select id="withdrawAmountSelect" class="form-control">
-                    <option value="500">৫০০ কয়েন</option>
-                    <option value="800">৮০০ কয়েন</option>
-                    <option value="1500">১৫০০ কয়েন</option>
-                    <option value="2500">২৫০০ কয়েন</option>
-                </select>
-            </div>
-
-            <button class="btn btn-success" onclick="submitWithdrawal()">উইথড্র রিকোয়েস্ট পাঠান</button>
-        </div>
-
-        <!-- Tab 4: Profile & Support -->
-        <div id="tab-profile" class="tab-content">
-            <h3 style="margin-bottom: 15px; font-size: 16px; color: #38bdf8;">আপনার প্রোফাইল</h3>
-            
-            <div class="form-group">
-                <label>ইমেইল এড্রেস</label>
-                <input type="email" id="userEmail" class="form-control" placeholder="yourname@gmail.com">
-            </div>
-
-            <div class="form-group">
-                <label>ডিফল্ট বিকাশ/নগদ নম্বর</label>
-                <input type="number" id="savedPhone" class="form-control" placeholder="01XXXXXXXXX">
-            </div>
-
-            <button class="btn btn-primary" onclick="saveProfile()">প্রোফাইল সেভ করুন</button>
-
-            <hr style="border: 0.5px solid #334155; margin: 20px 0;">
-
-            <h4 style="font-size: 14px; margin-bottom: 5px; color: #38bdf8;">হেল্পলাইন ও সাপোর্টিং</h4>
-            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px; line-height: 1.4;">
-                যেকোনো প্রয়োজন বা তথ্যের জন্য হেল্পলাইনে ক্লিক করুন। অটোমেটিক জিমেইল ওপেন হয়ে মেসেজ পাঠানোর অপশন চলে আসবে।
-            </p>
-            <a id="supportEmailBtn" href="mailto:Rp9806578@gmail.com" class="btn btn-warning" style="display: block; text-align: center; text-decoration: none;">
-                ✉️ হেল্পলাইন (Rp9806578@gmail.com)
-            </a>
-        </div>
-    </main>
+    <div class="hub-wallet-actions">
+      <button class="mini-pill" onclick="showAdmobRewardedAd('manual')">📺 +10</button>
+      <button class="mini-pill gold" onclick="showScreen('withdrawScreen')">উইথড্র</button>
+      <button class="mini-pill" onclick="showScreen('profileScreen')">👤</button>
+    </div>
+  </div>
+  <h1>🎮 FUNPLAY HUB</h1>
+  <div class="sub">24-Level Hardcore Racing • 50-Level Bubble Pro</div>
+  <div class="hub-grid">
+    <div class="game-card racing" onclick="showScreen('racingGarageScreen')">
+      <div class="g-icon">🏎️</div>
+      <div class="g-info"><h3>Hyper Car Racing</h3><span>24 Levels • Hardcore AI • Ad Next Level</span></div>
+      <div class="g-badge">PLAY</div>
+    </div>
+    <div class="game-card ludo" onclick="openGameMenu('ludoMenu')">
+      <div class="g-icon">🎲</div>
+      <div class="g-info"><h3>Ludo Star Pro</h3><span>1P, 2P, 3P, 4P &amp; 2v2 Team Pair</span></div>
+      <div class="g-badge">PLAY</div>
+    </div>
+    <div class="game-card carrom" onclick="openGameMenu('carromMenu')">
+      <div class="g-icon">🎯</div>
+      <div class="g-info"><h3>Carrom Board Pro</h3><span>Queen Cover • 2v2 Doubles • Red Lines</span></div>
+      <div class="g-badge">PLAY</div>
+    </div>
+    <div class="game-card bubble" onclick="openBubbleGame()">
+      <div class="g-icon">🫧</div>
+      <div class="g-info"><h3>Bubble Shooter Pro</h3><span>Full Screen • 💣 Bombs • Timer Save</span></div>
+      <div class="g-badge">PLAY</div>
+    </div>
+    <div class="game-card chess" onclick="openGameMenu('chessMenu')">
+      <div class="g-icon">♟️</div>
+      <div class="g-info"><h3>Chess Master Pro</h3><span>Score Tracker &amp; Smart AI</span></div>
+      <div class="g-badge">PLAY</div>
+    </div>
+  </div>
+  <button class="sound-btn" onclick="toggleSound()">🔊 Game SFX: <span id="hubSnd">ON</span></button>
 </div>
 
-<!-- Full-Screen Car Racing View -->
+<div class="overlay" id="ludoMenu">
+  <h1>🎲 LUDO STAR</h1>
+  <div class="sub">Select Match Mode</div>
+  <button class="mode-btn" onclick="startLudo('1p')"><span>1 Player (VS Bots)</span><span class="m-icon">👤 vs 🤖</span></button>
+  <button class="mode-btn" onclick="startLudo('2p')"><span>2 Players Match</span><span class="m-icon">👥 2P</span></button>
+  <button class="mode-btn" onclick="startLudo('3p')"><span>3 Players Match</span><span class="m-icon">👥👤 3P</span></button>
+  <button class="mode-btn" onclick="startLudo('4p')"><span>4 Players (Solo)</span><span class="m-icon">👥👥 4P</span></button>
+  <button class="mode-btn team-btn" onclick="startLudo('team')"><span>2v2 Team Pair</span><span class="m-icon">🔵🟢 vs 🔴🟡</span></button>
+  <button class="mode-btn back-btn" onclick="goHub()">⬅ Back to Hub</button>
+</div>
+
+<div class="overlay" id="carromMenu">
+  <h1>🎯 CARROM PRO</h1>
+  <div class="sub">Select Carrom Match Mode</div>
+  <button class="mode-btn" onclick="startCarrom('free')"><span>Free Style (Queen Cover)</span><span class="m-icon">⚪+⚫</span></button>
+  <button class="mode-btn team-btn" onclick="startCarrom('classic')"><span>Classic (White vs Black)</span><span class="m-icon">⚪ vs ⚫</span></button>
+  <button class="mode-btn team-btn" onclick="startCarrom('doubles')"><span>2v2 Doubles (Team Pair)</span><span class="m-icon">👥 2v2</span></button>
+  <button class="mode-btn back-btn" onclick="goHub()">⬅ Back to Hub</button>
+</div>
+
+<div class="overlay" id="chessMenu">
+  <h1>♟️ CHESS MASTER</h1>
+  <div class="sub">Pro Board with Capture Coins</div>
+  <button class="mode-btn" onclick="startChess('1p')"><span>1 Player (VS AI)</span><span class="m-icon">👤 vs 🤖</span></button>
+  <button class="mode-btn" onclick="startChess('2p')"><span>2 Players Match</span><span class="m-icon">👥 2P</span></button>
+  <button class="mode-btn back-btn" onclick="goHub()">⬅ Back to Hub</button>
+</div>
+
+<div class="overlay" id="winModal">
+  <h1 id="winTitle">🏆 WINNER!</h1>
+  <div class="sub" id="winSub"></div>
+  <button class="mode-btn" style="justify-content:center;" onclick="goHub()">⬅ Back to Hub</button>
+</div>
+
+<!-- RACING GARAGE -->
+<div class="screen scroll-screen" id="racingGarageScreen">
+  <div class="top-bar">
+    <button class="btn-sm" onclick="goHub()">⬅ HUB</button>
+    <div class="status-txt">🏁 হাইপার কার রেসিং (২৪ লেভেল)</div>
+    <button class="btn-sm" onclick="showAdmobRewardedAd('manual')">+10 🪙</button>
+  </div>
+  <div class="hero-card">
+    <div style="font-size: 40px;" id="heroCarEmoji">🏎️</div>
+    <h3 style="font-size: 16px; color: #f8fafc; margin-top: 3px;">লং-ট্র্যাক হাইপার রেসিং (হার্ডকোর)</h3>
+    <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">১–১২: প্রো ট্র্যাক • ১৩–২৪: এক্সট্রিম হার্ডকোর (অ্যাড শেষ হলে পরের লেভেল)</p>
+    <div class="level-selector-bar">
+      <button class="lvl-nav-btn" id="prevLvlBtn" onclick="changeSelectedLevel(-1)">◀</button>
+      <div>
+        <div style="font-size: 15px; font-weight: bold; color: #facc15;">লেভেল <span id="selectedLevelText">1</span> / 24</div>
+        <div style="font-size: 11px; color: #94a3b8;" id="levelDifficultyText">লং ট্র্যাক • ২ প্রতিদ্বন্দ্বী গাড়ি</div>
+      </div>
+      <button class="lvl-nav-btn" id="nextLvlBtn" onclick="changeSelectedLevel(1)">▶</button>
+    </div>
+    <div class="selected-preview">
+      <div>গাড়ি<span id="currentCarLabel">Ferrari SF90</span></div>
+      <div>ডিজাইন<span id="currentDesignLabel">Carbon Pro</span></div>
+      <div>রোড<span id="currentRoadLabel">সিটি হাইওয়ে</span></div>
+    </div>
+    <button class="btn btn-success" style="font-size: 16px; padding: 13px;" onclick="startRacingGame()">
+      ▶️ লেভেল <span id="startBtnLvl">1</span> শুরু করুন
+    </button>
+  </div>
+  <h4 style="font-size: 14px; color: #38bdf8; margin-bottom: 8px; width:100%; max-width:410px;">🛒 কয়েন দিয়ে নতুন সুপারকার, ডিজাইন ও রোড কিনুন</h4>
+  <div class="shop-tabs">
+    <button id="shopTab-cars" class="shop-tab-btn active" onclick="switchShopTab('cars')">🏎️ নতুন গাড়ি</button>
+    <button id="shopTab-designs" class="shop-tab-btn" onclick="switchShopTab('designs')">🎨 ডিজাইন</button>
+    <button id="shopTab-roads" class="shop-tab-btn" onclick="switchShopTab('roads')">🛣️ নতুন রোড</button>
+  </div>
+  <div id="shopItemsGrid" class="shop-grid"></div>
+</div>
+
+<!-- LUDO -->
+<div class="screen" id="ludoScreen">
+  <div class="top-bar">
+    <button class="btn-sm" onclick="openGameMenu('ludoMenu')">MODES</button>
+    <div class="status-txt" id="ludoMsg">Tap Dice!</div>
+    <button class="sound-btn" onclick="toggleSound()" id="ludoSndBtn">🔊</button>
+    <button class="btn-sm" onclick="goHub()">HUB</button>
+  </div>
+  <div class="dice-row">
+    <div class="player-dock" id="dock-red"><div class="corner-dice" id="dice-red" onclick="onLudoDice('red')">🎲</div><div><div class="p-name" style="color:#ff6b6b">RED</div><div class="p-sub" id="sub-red">P2</div></div></div>
+    <div class="player-dock right" id="dock-green"><div class="corner-dice" id="dice-green" onclick="onLudoDice('green')">🎲</div><div><div class="p-name" style="color:#4ade80">GREEN</div><div class="p-sub" id="sub-green">P3</div></div></div>
+  </div>
+  <div id="ludoWrap"><canvas id="ludoCanvas" width="600" height="600"></canvas></div>
+  <div class="dice-row">
+    <div class="player-dock" id="dock-blue"><div class="corner-dice" id="dice-blue" onclick="onLudoDice('blue')">🎲</div><div><div class="p-name" style="color:#60a5fa">BLUE</div><div class="p-sub" id="sub-blue">P1</div></div></div>
+    <div class="player-dock right" id="dock-yellow"><div class="corner-dice" id="dice-yellow" onclick="onLudoDice('yellow')">🎲</div><div><div class="p-name" style="color:#facc15">YELLOW</div><div class="p-sub" id="sub-yellow">P4</div></div></div>
+  </div>
+</div>
+
+<!-- CARROM -->
+<div class="screen" id="carromScreen">
+  <div class="top-bar">
+    <button class="btn-sm" onclick="openGameMenu('carromMenu')">MODES</button>
+    <div class="status-txt" id="crStatus">P1 Turn (Bottom)</div>
+    <button class="cr-swap-btn" id="crSwapBtn" onclick="swapCarromColors()">⇄ SWAP</button>
+    <button class="btn-sm" onclick="goHub()">HUB</button>
+  </div>
+  <div class="cr-bar" id="crBarTop"><span id="crName2">⚫ P2 (Top)</span><span id="crScore2" style="color:#facc15;">0 pts</span></div>
+  <div class="cr-move-row hidden" id="crMoveTopRow"><span class="cr-move-lbl">Top Move:</span><input type="range" id="crMoveSliderTop" class="cr-slider" min="72" max="328" value="200"></div>
+  <div id="carromWrap"><canvas id="carromCanvas" width="800" height="800"></canvas></div>
+  <div class="cr-move-row" id="crMoveBotRow"><span class="cr-move-lbl">Bot Move:</span><input type="range" id="crMoveSliderBot" class="cr-slider" min="72" max="328" value="200"></div>
+  <div class="cr-bar active" id="crBarBot"><span id="crName1">⚪ P1 (Bottom)</span><span id="crScore1" style="color:#facc15;">0 pts</span></div>
+  <div style="font-size:11px; color:#94a3b8; margin-top:4px;">Slide on your turn's bar • Cover Queen with your coin!</div>
+</div>
+
+<!-- BUBBLE SHOOTER (FULL SCREEN + BOMBS) -->
+<div class="screen" id="bubbleScreen">
+  <div class="top-bar">
+    <div class="lvl-chip">Lvl <span id="bubbleLvl">1</span>/50 • ⏱️<span id="bubbleTimer">12</span>s</div>
+    <div class="status-txt" id="bubblePatternName">💣 <span id="bubbleScore">0</span> • <span id="bubbleShots">35</span>🎯 • <span id="bubbleSavedStatus">Lvl 1</span></div>
+    <button class="btn-sm" onclick="prevBubbleLevel()">◀</button>
+    <button class="btn-sm" onclick="nextBubbleLevel()">▶</button>
+    <button class="btn-sm" onclick="goHub()">HUB</button>
+  </div>
+  <div id="bubbleStage">
+    <canvas id="bubbleCanvas"></canvas>
+    <div id="bubbleRoundOverlay">
+      <div style="font-size:44px;">⬇️</div>
+      <h2 id="bubbleOverlayTitle" style="color:#f87171; font-size:22px;">বল নিচে নেমে এসেছে!</h2>
+      <p id="bubbleOverlaySub" style="color:#cbd5e1; font-size:13px;">নতুন করে এই লেভেল শুরু করুন।</p>
+      <button class="btn btn-warning" style="max-width:240px;" onclick="restartBubbleRoundNow()">🔄 নতুন করে শুরু করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHESS -->
+<div class="screen" id="chessScreen">
+  <div class="top-bar">
+    <button class="btn-sm" onclick="openGameMenu('chessMenu')">MODES</button>
+    <div class="status-txt" id="chessTurn">White's Turn</div>
+    <button class="btn-sm" onclick="goHub()">HUB</button>
+  </div>
+  <div class="chess-bar"><span>⬛ Black</span><span class="chess-cap" id="capBlack"></span><span class="chess-pts" id="ptsBlack">0 pts</span></div>
+  <div id="chessBoard"></div>
+  <div class="chess-bar"><span>⬜ White (You)</span><span class="chess-cap" id="capWhite"></span><span class="chess-pts" id="ptsWhite">0 pts</span></div>
+</div>
+
+<!-- WITHDRAW -->
+<div class="screen scroll-screen" id="withdrawScreen">
+  <div class="top-bar">
+    <button class="btn-sm" onclick="goHub()">⬅ HUB</button>
+    <div class="status-txt">৳ পেমেন্ট উইথড্র</div>
+    <span style="width:45px;"></span>
+  </div>
+  <div class="form-box">
+    <div id="withdrawEligibilityBox" style="background:rgba(15,23,42,0.9); border:1px solid #38bdf8; border-radius:10px; padding:10px; margin-bottom:12px; font-size:13px; text-align:center;">
+      আপনার ব্যালেন্স: <b style="color:#facc15;">🪙 <span id="withdrawBalanceView">0</span></b><br>
+      <span id="withdrawStatusMsg" style="color:#cbd5e1; font-size:12px;">৫০০ পয়েন্ট হলে পেমেন্ট নিতে পারবেন।</span>
+    </div>
+    <div id="userWithdrawTenDayNote" style="display:none; background:rgba(180,83,9,0.28); border:1px solid #f59e0b; color:#fef3c7; border-radius:10px; padding:10px; margin-bottom:12px; font-size:12px; text-align:center;">
+      ⏳ আপনার উইথড্র রিকোয়েস্ট গ্রহণ করা হয়েছে। <b>১০ দিনের মধ্যে পেমেন্ট হয়ে যাবে।</b>
+    </div>
+    <label style="font-size:13px;">পেমেন্ট মেথড সিলেক্ট করুন</label>
+    <select id="paymentMethod" class="form-control">
+      <option value="bKash">বিকাশ (bKash)</option>
+      <option value="Nagad">নগদ (Nagad)</option>
+    </select>
+    <label style="font-size:13px;">বিকাশ/নগদ অ্যাকাউন্ট নম্বর</label>
+    <input type="tel" id="withdrawAccount" class="form-control" maxlength="11" placeholder="01XXXXXXXXX">
+    <label style="font-size:13px;">উইথড্র অ্যামাউন্ট (কয়েন / টাকা)</label>
+    <select id="withdrawAmountSelect" class="form-control" onchange="refreshWithdrawUI()">
+      <option value="500">৫০০ কয়েন (সর্বনিম্ন)</option>
+      <option value="800">৮০০ কয়েন</option>
+      <option value="1500">১৫০০ কয়েন</option>
+      <option value="2500">২৫০০ কয়েন</option>
+    </select>
+    <button id="withdrawSubmitBtn" class="btn btn-success" onclick="submitWithdrawal()">উইথড্র রিকোয়েস্ট পাঠান</button>
+  </div>
+</div>
+
+<div class="screen scroll-screen" id="profileScreen">
+  <div class="top-bar"><button class="btn-sm" onclick="goHub()">⬅ HUB</button><div class="status-txt">👤 প্রোফাইল ও সাপোর্ট</div><span style="width:45px;"></span></div>
+  <div class="form-box">
+    <label style="font-size:13px;">ইমেইল এড্রেস</label>
+    <input type="email" id="userEmail" class="form-control" placeholder="yourname@gmail.com">
+    <label style="font-size:13px;">ডিফল্ট বিকাশ/নগদ নম্বর</label>
+    <input type="number" id="savedPhone" class="form-control" placeholder="01XXXXXXXXX">
+    <button class="btn btn-primary" onclick="saveProfile()">প্রোফাইল সেভ করুন</button>
+    <a href="mailto:Rp9806578@gmail.com" class="btn btn-warning" style="display:block; text-align:center; text-decoration:none;">✉️ হেল্পলাইন (Rp9806578@gmail.com)</a>
+  </div>
+</div>
+
+<!-- FULL-SCREEN RACING -->
 <div id="racingFullscreen">
-    <div class="race-hud">
-        <div class="hud-top-row">
-            <div class="hud-badges">
-                <div class="hud-pill">🏆 Lvl <span id="hudLevel">1</span>/12</div>
-                <div class="hud-pill">🥇 পজিশন: <span id="hudRank">1st</span></div>
-                <div class="hud-pill">🪙 <span id="raceCoins">0</span></div>
-                <div class="hud-pill">⚡ <span id="raceSpeed">80</span></div>
-            </div>
-            <button class="exit-race-btn" onclick="stopRacingGame()">✖ বের হন</button>
-        </div>
-        <div class="progress-track">
-            <div id="raceProgressFill" class="progress-fill"></div>
-        </div>
+  <div class="race-hud">
+    <div class="hud-top-row">
+      <div class="hud-badges">
+        <div class="hud-pill">🏆 Lvl <span id="hudLevel">1</span>/24</div>
+        <div class="hud-pill">🥇 পজিশন: <span id="hudRank">1st</span></div>
+        <div class="hud-pill">🪙 <span id="raceCoins">0</span></div>
+        <div class="hud-pill">⚡ <span id="raceSpeed">80</span></div>
+      </div>
+      <button class="exit-race-btn" onclick="stopRacingGame()">✖ বের হন</button>
     </div>
-
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- Controls: Steering Left, Brake & Power Right -->
-    <div class="race-controls">
-        <div id="steeringWheel">
-            <div class="wheel-center">🔄</div>
-        </div>
-        <div class="pedals-group">
-            <div id="brakePedal">
-                <span style="font-size: 22px;">🛑</span>
-                <span>ব্রেক</span>
-            </div>
-            <div id="powerPedal">
-                <span style="font-size: 26px;">🔥</span>
-                <span>পাওয়ার</span>
-            </div>
-        </div>
+    <div class="progress-track"><div id="raceProgressFill" class="progress-fill"></div></div>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+  <div class="race-controls">
+    <div id="steeringWheel"><div class="wheel-center">🔄</div></div>
+    <div class="pedals-group">
+      <div id="brakePedal"><span style="font-size:22px;">🛑</span><span>ব্রেক</span></div>
+      <div id="powerPedal"><span style="font-size:26px;">🔥</span><span>পাওয়ার</span></div>
     </div>
-
-    <!-- Level Win / Accident Overlay inside Race -->
-    <div id="raceResultOverlay">
-        <div id="resultBoxEl" class="result-box">
-            <div id="resultIcon" style="font-size: 50px; margin-bottom: 8px;">🏆</div>
-            <h2 id="resultTitle" style="color: #facc15; font-size: 22px; margin-bottom: 6px;">লেভেল জিতেছেন!</h2>
-            <p id="resultDesc" style="font-size: 13px; color: #cbd5e1; margin-bottom: 16px; line-height: 1.5;"></p>
-            <button id="nextLevelBtn" class="btn btn-success" style="font-size: 16px; padding: 13px;" onclick="proceedNextLevel()">
-                পরবর্তী লেভেল খেলুন ➡️
-            </button>
-            <button class="btn btn-primary" style="margin-top: 8px;" onclick="stopRacingGame()">গ্যারেজ ও শপে ফিরুন</button>
-        </div>
+  </div>
+  <div id="raceResultOverlay">
+    <div id="resultBoxEl" class="result-box">
+      <div id="resultIcon" style="font-size:50px; margin-bottom:8px;">🏆</div>
+      <h2 id="resultTitle" style="color:#facc15; font-size:22px; margin-bottom:6px;">লেভেল জিতেছেন!</h2>
+      <p id="resultDesc" style="font-size:13px; color:#cbd5e1; margin-bottom:16px; line-height:1.5;"></p>
+      <button id="nextLevelBtn" class="btn btn-success" style="font-size:16px; padding:13px;" onclick="proceedNextLevel()">পরবর্তী লেভেল খেলুন ➡️</button>
+      <button class="btn btn-primary" style="margin-top:8px;" onclick="stopRacingGame()">গ্যারেজ ও শপে ফিরুন</button>
     </div>
+  </div>
 </div>
 
-<!-- Modal Dialog for Ads -->
 <div id="adModal" class="modal">
-    <div class="modal-content">
-        <h3 id="modalTitle" style="color: #38bdf8; margin-bottom: 10px;">বিজ্ঞাপন লোড হচ্ছে...</h3>
-        <p id="modalBody" style="font-size: 14px; color: #cbd5e1; margin-bottom: 15px;">
-            অনুগ্রহ করে অপেক্ষা করুন।
-        </p>
-        <div id="modalTimer" style="font-size: 24px; font-weight: bold; color: #f59e0b; margin-bottom: 15px;">10</div>
-        <button id="modalCloseBtn" class="btn btn-primary" style="display: none;" onclick="closeModal()">বন্ধ করুন</button>
-    </div>
+  <div class="modal-content">
+    <h3 id="modalTitle" style="color:#38bdf8; margin-bottom:10px;">বিজ্ঞাপন লোড হচ্ছে...</h3>
+    <p id="modalBody" style="font-size:14px; color:#cbd5e1; margin-bottom:15px;">অনুগ্রহ করে অপেক্ষা করুন।</p>
+    <div id="modalTimer" style="font-size:24px; font-weight:bold; color:#f59e0b; margin-bottom:15px;">10</div>
+    <button id="modalCloseBtn" class="btn btn-primary" style="display:none;" onclick="closeModal()">বন্ধ করুন</button>
+  </div>
 </div>
 
 <script>
-    // AdMob Rewarded Ad Unit ID
-    const ADMOB_AD_UNIT_ID = "ca-app-pub-7380822806111467/6634402436";
+let soundOn = true;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx;
+function initAudio() { if (!actx) actx = new AudioCtx(); if (actx.state === 'suspended') actx.resume(); }
+function toggleSound() { soundOn = !soundOn; document.getElementById('hubSnd').textContent = soundOn ? 'ON' : 'OFF'; const ls = document.getElementById('ludoSndBtn'); if (ls) ls.textContent = soundOn ? '🔊' : '🔇'; if (soundOn) initAudio(); }
+function tone(f, d = 0.08, t = 'sine', v = 0.07) { if (!soundOn || !actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.type = t; o.frequency.setValueAtTime(f, actx.currentTime); g.gain.setValueAtTime(v, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d); }
+function playCarromHit(power = 1) { if (!soundOn || !actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(175 + Math.min(180, power * 20), actx.currentTime); o.frequency.exponentialRampToValueAtTime(65, actx.currentTime + 0.055); g.gain.setValueAtTime(Math.min(0.14, 0.05 + power * 0.015), actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.055); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.055); }
+function playPocketSound() { tone(523, 0.09, 'sine', 0.1); setTimeout(() => tone(784, 0.16, 'sine', 0.09), 70); }
+function playBubblePop(combo = 1) { tone(360 + combo * 55, 0.09, 'sine', 0.11); }
+function playBombBlast() { tone(95, 0.28, 'sawtooth', 0.2); setTimeout(() => tone(65, 0.22, 'square', 0.12), 70); }
 
-    // Modern Hypercars & Supercars Catalog
-    const CATALOG = {
-        cars: [
-            { id: 'car1', name: 'Ferrari SF90', icon: '🏎️', price: 0, speedBonus: 0, primary: '#e11d48', secondary: '#881337', bodyType: 'ferrari' },
-            { id: 'car2', name: 'Porsche 911 GT3', icon: '🚗', price: 40, speedBonus: 1.4, primary: '#f8fafc', secondary: '#cbd5e1', bodyType: 'porsche' },
-            { id: 'car3', name: 'Lamborghini Revuelto', icon: '⚡', price: 85, speedBonus: 2.8, primary: '#facc15', secondary: '#ca8a04', bodyType: 'lambo' },
-            { id: 'car4', name: 'Bugatti Tourbillon', icon: '🚀', price: 150, speedBonus: 4.2, primary: '#0284c7', secondary: '#0369a1', bodyType: 'bugatti' },
-            { id: 'car5', name: 'Koenigsegg Jesko', icon: '👑', price: 230, speedBonus: 5.8, primary: '#7c3aed', secondary: '#4c1d95', bodyType: 'jesko' }
-        ],
-        designs: [
-            { id: 'des1', name: 'Carbon Pro', icon: '🖤', price: 0, accent: '#111827', neon: false, trim: '#e2e8f0' },
-            { id: 'des2', name: 'Gold Corsa', icon: '✨', price: 35, accent: '#facc15', neon: true, trim: '#fef08a' },
-            { id: 'des3', name: 'Cyber Neon', icon: '⚡', price: 70, accent: '#06b6d4', neon: true, trim: '#67e8f9' },
-            { id: 'des4', name: 'Inferno Red', icon: '🔥', price: 115, accent: '#f97316', neon: true, trim: '#fdba74' }
-        ],
-        roads: [
-            { id: 'road1', name: 'সিটি হাইওয়ে', icon: '🛣️', price: 0, bg: '#14532d', road: '#1e293b', line: '#f8fafc', curb: '#ef4444' },
-            { id: 'road2', name: 'ডেজার্ট র‍্যালি', icon: '🏜️', price: 50, bg: '#92400e', road: '#292524', line: '#fde047', curb: '#f97316' },
-            { id: 'road3', name: 'আর্কটিক আইস', icon: '❄️', price: 95, bg: '#0284c7', road: '#0f172a', line: '#38bdf8', curb: '#e0f2fe' },
-            { id: 'road4', name: 'নিয়ন নাইট সিটি', icon: '🌃', price: 160, bg: '#3b0764', road: '#090d16', line: '#f472b6', curb: '#a855f7' }
-        ]
-    };
+function closeOverlays() { document.querySelectorAll('.overlay').forEach(e => e.classList.remove('active')); }
+function showScreen(id) {
+  closeOverlays();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'withdrawScreen') refreshWithdrawUI();
+  window.scrollTo(0, 0);
+}
+function openGameMenu(id) { closeOverlays(); document.getElementById(id).classList.add('active'); }
+function goHub() {
+  bubbleRunning = false; stopBubbleTimer(); raceRunning = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  if (crAnimId) cancelAnimationFrame(crAnimId);
+  document.getElementById('racingFullscreen').style.display = 'none';
+  showScreen('hubScreen');
+}
+function showWinner(title, sub) { playPocketSound(); document.getElementById('winTitle').textContent = title; document.getElementById('winSub').textContent = sub; openGameMenu('winModal'); }
 
-    // Persistent User State
-    let state = {
-        balance: parseInt(localStorage.getItem('user_balance')) || 0,
-        email: localStorage.getItem('user_email') || '',
-        phone: localStorage.getItem('user_phone') || '',
-        pendingWithdraw: localStorage.getItem('pending_withdraw') === 'true',
-        unlocked: JSON.parse(localStorage.getItem('unlocked_items')) || ['car1', 'des1', 'road1'],
-        equipped: JSON.parse(localStorage.getItem('equipped_items')) || { car: 'car1', design: 'des1', road: 'road1' },
-        maxUnlockedLevel: Math.min(12, Math.max(1, parseInt(localStorage.getItem('max_unlocked_level')) || 1))
-    };
+const ADMOB_AD_UNIT_ID = "ca-app-pub-7380822806111467/6634402436";
+const CATALOG = {
+  cars: [
+    { id: 'car1', name: 'Ferrari SF90', icon: '🏎️', price: 0, speedBonus: 0, primary: '#e11d48', secondary: '#881337', bodyType: 'ferrari' },
+    { id: 'car2', name: 'Porsche 911 GT3', icon: '🚗', price: 40, speedBonus: 1.4, primary: '#f8fafc', secondary: '#cbd5e1', bodyType: 'porsche' },
+    { id: 'car3', name: 'Lamborghini Revuelto', icon: '⚡', price: 85, speedBonus: 2.8, primary: '#facc15', secondary: '#ca8a04', bodyType: 'lambo' },
+    { id: 'car4', name: 'Bugatti Tourbillon', icon: '🚀', price: 150, speedBonus: 4.2, primary: '#0284c7', secondary: '#0369a1', bodyType: 'bugatti' },
+    { id: 'car5', name: 'Koenigsegg Jesko', icon: '👑', price: 230, speedBonus: 5.8, primary: '#7c3aed', secondary: '#4c1d95', bodyType: 'jesko' }
+  ],
+  designs: [
+    { id: 'des1', name: 'Carbon Pro', icon: '🖤', price: 0, accent: '#111827', neon: false, trim: '#e2e8f0' },
+    { id: 'des2', name: 'Gold Corsa', icon: '✨', price: 35, accent: '#facc15', neon: true, trim: '#fef08a' },
+    { id: 'des3', name: 'Cyber Neon', icon: '⚡', price: 70, accent: '#06b6d4', neon: true, trim: '#67e8f9' },
+    { id: 'des4', name: 'Inferno Red', icon: '🔥', price: 115, accent: '#f97316', neon: true, trim: '#fdba74' }
+  ],
+  roads: [
+    { id: 'road1', name: 'সিটি হাইওয়ে', icon: '🛣️', price: 0, bg: '#14532d', road: '#1e293b', line: '#f8fafc', curb: '#ef4444' },
+    { id: 'road2', name: 'ডেজার্ট র‍্যালি', icon: '🏜️', price: 50, bg: '#92400e', road: '#292524', line: '#fde047', curb: '#f97316' },
+    { id: 'road3', name: 'আর্কটিক আইস', icon: '❄️', price: 95, bg: '#0284c7', road: '#0f172a', line: '#38bdf8', curb: '#e0f2fe' },
+    { id: 'road4', name: 'নিয়ন নাইট সিটি', icon: '🌃', price: 160, bg: '#3b0764', road: '#090d16', line: '#f472b6', curb: '#a855f7' }
+  ]
+};
+const MAX_RACE_LEVELS = 24;
+let state = {
+  balance: parseInt(localStorage.getItem('user_balance')) || 0,
+  email: localStorage.getItem('user_email') || '',
+  phone: localStorage.getItem('user_phone') || '',
+  pendingWithdraw: localStorage.getItem('pending_withdraw') === 'true',
+  unlocked: JSON.parse(localStorage.getItem('unlocked_items')) || ['car1', 'des1', 'road1'],
+  equipped: JSON.parse(localStorage.getItem('equipped_items')) || { car: 'car1', design: 'des1', road: 'road1' },
+  maxUnlockedLevel: Math.min(MAX_RACE_LEVELS, Math.max(1, parseInt(localStorage.getItem('max_unlocked_level')) || 1))
+};
+let selectedLevel = state.maxUnlockedLevel, currentShopCategory = 'cars', adPurpose = 'manual', nextLevelAdWatched = false;
+function saveState() { localStorage.setItem('user_balance', state.balance); localStorage.setItem('unlocked_items', JSON.stringify(state.unlocked)); localStorage.setItem('equipped_items', JSON.stringify(state.equipped)); localStorage.setItem('max_unlocked_level', state.maxUnlockedLevel); }
+function updateBalance(amt) {
+  state.balance = Math.max(0, state.balance + amt);
+  saveState();
+  document.getElementById('userBalance').innerText = state.balance;
+  const rc = document.getElementById('raceCoins'); if (rc) rc.innerText = state.balance;
+  refreshWithdrawUI();
+}
+function refreshWithdrawUI() {
+  const balEl = document.getElementById('withdrawBalanceView'), msgEl = document.getElementById('withdrawStatusMsg'), btnEl = document.getElementById('withdrawSubmitBtn'), noteEl = document.getElementById('userWithdrawTenDayNote');
+  const selAmt = parseInt(document.getElementById('withdrawAmountSelect')?.value || '500', 10);
+  if (!balEl || !msgEl || !btnEl) return;
+  balEl.innerText = state.balance;
+  if (state.pendingWithdraw) { if (noteEl) noteEl.style.display = 'block'; msgEl.style.color = '#fde047'; msgEl.innerText = '১০ দিনের মধ্যে পেমেন্ট হয়ে যাবে।'; btnEl.disabled = true; return; }
+  if (noteEl) noteEl.style.display = 'none';
+  if (state.balance < 500) { msgEl.style.color = '#f87171'; msgEl.innerText = `৫০০ পয়েন্ট হলে পেমেন্ট নিতে পারবেন (আরও ${500 - state.balance} কয়েন লাগবে)।`; btnEl.disabled = true; }
+  else if (state.balance < selAmt) { msgEl.style.color = '#fbbf24'; msgEl.innerText = `${selAmt} কয়েনের জন্য আরও ${selAmt - state.balance} কয়েন লাগবে।`; btnEl.disabled = true; }
+  else { msgEl.style.color = '#4ade80'; msgEl.innerText = '৫০০+ পয়েন্ট হয়ে গেছে—এখন পেমেন্ট নিতে পারবেন।'; btnEl.disabled = false; }
+}
+function changeSelectedLevel(d) { const n = selectedLevel + d; if (n >= 1 && n <= state.maxUnlockedLevel && n <= MAX_RACE_LEVELS) { selectedLevel = n; updateLevelUI(); } }
+function updateLevelUI() {
+  document.getElementById('selectedLevelText').innerText = selectedLevel; document.getElementById('startBtnLvl').innerText = selectedLevel;
+  document.getElementById('prevLvlBtn').disabled = (selectedLevel <= 1); document.getElementById('nextLvlBtn').disabled = (selectedLevel >= state.maxUnlockedLevel || selectedLevel >= MAX_RACE_LEVELS);
+  const rivalsCount = Math.min(7, 2 + Math.floor(selectedLevel / 3));
+  const diffLabel = selectedLevel <= 6 ? 'লং হাইওয়ে ট্র্যাক' : (selectedLevel <= 12 ? 'হাই-স্পিড চ্যালেঞ্জ' : (selectedLevel <= 18 ? 'হার্ডকোর নাইটমেয়ার' : 'অতি কঠিন মাস্টার ট্র্যাক'));
+  document.getElementById('levelDifficultyText').innerText = `${diffLabel} • ${rivalsCount} প্রতিদ্বন্দ্বী গাড়ি`;
+}
+function updateSelectedPreview() {
+  const car = CATALOG.cars.find(c => c.id === state.equipped.car) || CATALOG.cars[0], des = CATALOG.designs.find(d => d.id === state.equipped.design) || CATALOG.designs[0], road = CATALOG.roads.find(r => r.id === state.equipped.road) || CATALOG.roads[0];
+  document.getElementById('heroCarEmoji').innerText = car.icon; document.getElementById('currentCarLabel').innerText = car.name; document.getElementById('currentDesignLabel').innerText = des.name; document.getElementById('currentRoadLabel').innerText = road.name;
+}
+function switchShopTab(cat) { currentShopCategory = cat; document.querySelectorAll('.shop-tab-btn').forEach(b => b.classList.remove('active')); document.getElementById('shopTab-' + cat).classList.add('active'); renderShop(); }
+function renderShop() {
+  const grid = document.getElementById('shopItemsGrid'); grid.innerHTML = '';
+  const items = CATALOG[currentShopCategory], equipKey = currentShopCategory === 'cars' ? 'car' : (currentShopCategory === 'designs' ? 'design' : 'road');
+  items.forEach(item => {
+    const isUnlocked = state.unlocked.includes(item.id), isEquipped = state.equipped[equipKey] === item.id;
+    const card = document.createElement('div'); card.className = 'shop-item' + (isEquipped ? ' equipped' : '');
+    let btnHtml = isEquipped ? `<button class="shop-btn" style="background:#16a34a; color:white;" disabled>✓ সিলেক্টেড</button>` : isUnlocked ? `<button class="shop-btn" style="background:#2563eb; color:white;" onclick="equipItem('${equipKey}', '${item.id}')">সিলেক্ট করুন</button>` : `<button class="shop-btn" style="background:#d97706; color:white;" onclick="buyItem('${equipKey}', '${item.id}', ${item.price})">🪙 ${item.price} কিনুন</button>`;
+    card.innerHTML = `<div class="shop-icon">${item.icon}</div><div class="shop-name">${item.name}</div><div class="shop-meta">${isUnlocked ? 'আনলক করা আছে' : 'দাম: ' + item.price + ' কয়েন'}</div>${btnHtml}`;
+    grid.appendChild(card);
+  });
+}
+function buyItem(equipKey, itemId, price) { if (state.balance < price) return alert("পর্যাপ্ত কয়েন নেই!"); updateBalance(-price); state.unlocked.push(itemId); state.equipped[equipKey] = itemId; saveState(); updateSelectedPreview(); renderShop(); }
+function equipItem(equipKey, itemId) { state.equipped[equipKey] = itemId; saveState(); updateSelectedPreview(); renderShop(); }
+function saveProfile() { const email = document.getElementById('userEmail').value, phone = document.getElementById('savedPhone').value; if (!email || !phone) return alert("ইমেইল ও নম্বর দিন।"); state.email = email; state.phone = phone; localStorage.setItem('user_email', email); localStorage.setItem('user_phone', phone); document.getElementById('withdrawAccount').value = phone; alert("প্রোফাইল সেভ হয়েছে!"); }
+function submitWithdrawal() {
+  const method = document.getElementById('paymentMethod').value, account = document.getElementById('withdrawAccount').value.trim(), amount = parseInt(document.getElementById('withdrawAmountSelect').value, 10);
+  if (state.pendingWithdraw) return alert("আপনার রিকোয়েস্ট চলছে। ১০ দিনের মধ্যে পেমেন্ট হয়ে যাবে।");
+  if (!/^01[3-9]\d{8}$/.test(account)) return alert("সঠিক ১১ ডিজিটের নম্বর দিন (01XXXXXXXXX)।");
+  if (state.balance < 500 || state.balance < amount) return alert("৫০০ পয়েন্ট হলে পেমেন্ট নিতে পারবেন।");
+  updateBalance(-amount); state.pendingWithdraw = true; localStorage.setItem('pending_withdraw', 'true'); refreshWithdrawUI();
+  alert(`${method} নম্বর ${account}-এ রিকোয়েস্ট জমা হয়েছে। ১০ দিনের মধ্যে পেমেন্ট হয়ে যাবে।`);
+}
+function showAdmobRewardedAd(purpose = 'manual') { adPurpose = purpose; if (window.Android && typeof window.Android.showRewardedAd === 'function') window.Android.showRewardedAd(ADMOB_AD_UNIT_ID); else showSimulatedAd(); }
+function onRewardedAdCompleted() { updateBalance(10); if (adPurpose === 'level_win') { nextLevelAdWatched = true; const nextBtn = document.getElementById('nextLevelBtn'); if (selectedLevel < MAX_RACE_LEVELS) { nextBtn.disabled = false; nextBtn.innerText = `লেভেল ${selectedLevel + 1} শুরু করুন ➡️`; } } }
+function showSimulatedAd() {
+  const modal = document.getElementById('adModal'), timerEl = document.getElementById('modalTimer'), closeBtn = document.getElementById('modalCloseBtn'), titleEl = document.getElementById('modalTitle'), bodyEl = document.getElementById('modalBody');
+  titleEl.innerText = "বিজ্ঞাপন চলছে..."; bodyEl.innerText = "অ্যাড শেষ হওয়ার পরেই পরের লেভেলে যেতে পারবেন।"; timerEl.style.display = 'block'; closeBtn.style.display = 'none'; modal.classList.add('active');
+  let left = 10; timerEl.innerText = left;
+  const interval = setInterval(() => { left--; timerEl.innerText = left; if (left <= 0) { clearInterval(interval); updateBalance(10); if (adPurpose === 'level_win') { nextLevelAdWatched = true; const nextBtn = document.getElementById('nextLevelBtn'); if (selectedLevel < MAX_RACE_LEVELS) { nextBtn.disabled = false; nextBtn.innerText = `লেভেল ${selectedLevel + 1} শুরু করুন ➡️`; } } titleEl.innerText = "অ্যাড সম্পন্ন হয়েছে!"; bodyEl.innerText = "+10 কয়েন যুক্ত হয়েছে।"; closeBtn.style.display = 'block'; } }, 1000);
+}
+function closeModal() { document.getElementById('adModal').classList.remove('active'); }
 
-    let selectedLevel = state.maxUnlockedLevel;
-    let currentShopCategory = 'cars';
-    let adPurpose = 'manual'; // 'manual' or 'level_win'
-    let nextLevelAdWatched = false;
+/* ================= RACING ================= */
+let raceRunning = false, animFrameId = null, steeringAngle = 0, isPowerPressed = false, isBrakePressed = false;
+let playerX = 0, playerSpeed = 0, playerDistance = 0, levelTargetDistance = 6000, roadOffset = 0, roadCurve = 0;
+let rivalCars = [], coinsOnRoad = [], hazards = [], frameCounter = 0, raceEarnedCoins = 0, crashReason = '';
+const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
+const wheelEl = document.getElementById('steeringWheel'), powerEl = document.getElementById('powerPedal'), brakeEl = document.getElementById('brakePedal');
+let wheelActive = false, wheelStartX = 0;
+function handleWheelStart(clientX) { wheelActive = true; wheelStartX = clientX; }
+function handleWheelMove(clientX) { if (!wheelActive) return; steeringAngle = Math.max(-1, Math.min(1, (clientX - wheelStartX) / 52)); wheelEl.style.transform = `rotate(${steeringAngle * 80}deg)`; }
+function handleWheelEnd() { wheelActive = false; steeringAngle = 0; wheelEl.style.transform = 'rotate(0deg)'; }
+wheelEl.addEventListener('touchstart', e => { e.preventDefault(); handleWheelStart(e.touches[0].clientX); }, { passive: false });
+wheelEl.addEventListener('touchmove', e => { e.preventDefault(); handleWheelMove(e.touches[0].clientX); }, { passive: false });
+wheelEl.addEventListener('touchend', handleWheelEnd);
+wheelEl.addEventListener('mousedown', e => handleWheelStart(e.clientX));
+window.addEventListener('mousemove', e => handleWheelMove(e.clientX));
+window.addEventListener('mouseup', handleWheelEnd);
+function setPower(val) { isPowerPressed = val; powerEl.classList.toggle('pressed', val); if (val) setBrake(false); }
+function setBrake(val) { isBrakePressed = val; brakeEl.classList.toggle('pressed', val); if (val) setPower(false); }
+powerEl.addEventListener('touchstart', e => { e.preventDefault(); setPower(true); }, { passive: false });
+powerEl.addEventListener('touchend', e => { e.preventDefault(); setPower(false); }, { passive: false });
+powerEl.addEventListener('mousedown', () => setPower(true)); powerEl.addEventListener('mouseup', () => setPower(false)); powerEl.addEventListener('mouseleave', () => setPower(false));
+brakeEl.addEventListener('touchstart', e => { e.preventDefault(); setBrake(true); }, { passive: false });
+brakeEl.addEventListener('touchend', e => { e.preventDefault(); setBrake(false); }, { passive: false });
+brakeEl.addEventListener('mousedown', () => setBrake(true)); brakeEl.addEventListener('mouseup', () => setBrake(false)); brakeEl.addEventListener('mouseleave', () => setBrake(false));
 
-    function saveState() {
-        localStorage.setItem('user_balance', state.balance);
-        localStorage.setItem('unlocked_items', JSON.stringify(state.unlocked));
-        localStorage.setItem('equipped_items', JSON.stringify(state.equipped));
-        localStorage.setItem('max_unlocked_level', state.maxUnlockedLevel);
+function drawHypercar(x, y, w, h, bodyType, primaryColor, secondaryColor, accentColor, trimColor, neonGlow, isTurbo, steerTilt) {
+  ctx.save(); ctx.translate(x, y + h / 2); ctx.rotate(steerTilt);
+  if (neonGlow) { ctx.shadowColor = accentColor; ctx.shadowBlur = 16; }
+  ctx.fillStyle = '#050811';
+  ctx.fillRect(-w / 2 - 4, -h / 2 + 12, 5, 18); ctx.fillRect(w / 2 - 1, -h / 2 + 12, 5, 18);
+  ctx.fillRect(-w / 2 - 4, h / 2 - 30, 5, 18); ctx.fillRect(w / 2 - 1, h / 2 - 30, 5, 18);
+  ctx.fillStyle = primaryColor;
+  ctx.beginPath(); ctx.moveTo(-w * 0.30, -h / 2); ctx.lineTo(w * 0.30, -h / 2); ctx.lineTo(w * 0.50, -h / 2 + h * 0.34); ctx.lineTo(w * 0.47, h * 0.44); ctx.lineTo(-w * 0.47, h * 0.44); ctx.lineTo(-w * 0.50, -h / 2 + h * 0.34); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = secondaryColor; ctx.fillRect(-w * 0.38, -h / 2 + 2, w * 0.76, 6);
+  ctx.fillStyle = accentColor; ctx.fillRect(-4, -h / 2 + 6, 8, h * 0.36);
+  ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(-w * 0.30, -h * 0.18); ctx.lineTo(w * 0.30, -h * 0.18); ctx.lineTo(w * 0.34, h * 0.16); ctx.lineTo(-w * 0.34, h * 0.16); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = trimColor; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#090d16'; ctx.fillRect(-w * 0.53, h * 0.39, w * 1.06, 6);
+  ctx.fillStyle = '#fef9c3'; ctx.fillRect(-w * 0.38, -h / 2 + 4, 8, 3.5); ctx.fillRect(w * 0.38 - 8, -h / 2 + 4, 8, 3.5);
+  if (isTurbo) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(-12, h * 0.46); ctx.lineTo(-7, h * 0.46 + 18 + Math.random() * 10); ctx.lineTo(-2, h * 0.46); ctx.moveTo(2, h * 0.46); ctx.lineTo(7, h * 0.46 + 18 + Math.random() * 10); ctx.lineTo(12, h * 0.46); ctx.fill(); }
+  ctx.restore();
+}
+function startRacingGame() {
+  initAudio(); document.getElementById('raceResultOverlay').style.display = 'none';
+  const fs = document.getElementById('racingFullscreen'); fs.style.display = 'flex';
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const W = canvas.width, roadWidth = Math.min(W * 0.84, 370), roadLeft = (W - roadWidth) / 2;
+  playerX = W / 2; playerSpeed = 5.8; playerDistance = 0; levelTargetDistance = 5800 + (selectedLevel * 950) + (selectedLevel > 12 ? 2500 : 0);
+  raceEarnedCoins = 0; crashReason = ''; nextLevelAdWatched = false; coinsOnRoad = []; hazards = []; rivalCars = []; frameCounter = 0; roadCurve = 0;
+  const rivalSpecs = [{ type: 'porsche', p: '#e2e8f0', s: '#94a3b8', a: '#ef4444', t: '#ffffff' }, { type: 'lambo', p: '#22c55e', s: '#15803d', a: '#facc15', t: '#bbf7d0' }, { type: 'bugatti', p: '#3b82f6', s: '#1d4ed8', a: '#38bdf8', t: '#bfdbfe' }];
+  const rivalCount = Math.min(7, 2 + Math.floor(selectedLevel / 3));
+  for (let i = 0; i < rivalCount; i++) {
+    const spec = rivalSpecs[i % rivalSpecs.length];
+    rivalCars.push({ x: roadLeft + ((i + 1) / (rivalCount + 1)) * roadWidth, distance: 320 + i * 520, baseSpeed: (5.4 + selectedLevel * 0.44 + i * 0.25) * (selectedLevel > 12 ? 1.16 : 1), type: spec.type, primary: spec.p, secondary: spec.s, accent: spec.a, trim: spec.t });
+  }
+  document.getElementById('hudLevel').innerText = selectedLevel; document.getElementById('raceCoins').innerText = state.balance;
+  raceRunning = true; gameLoop();
+}
+function stopRacingGame() { raceRunning = false; if (animFrameId) cancelAnimationFrame(animFrameId); document.getElementById('racingFullscreen').style.display = 'none'; document.getElementById('raceResultOverlay').style.display = 'none'; updateLevelUI(); renderShop(); }
+function proceedNextLevel() { if (crashReason) { startRacingGame(); return; } if (selectedLevel < MAX_RACE_LEVELS) { if (!nextLevelAdWatched) { showAdmobRewardedAd('level_win'); return; } selectedLevel++; startRacingGame(); } else stopRacingGame(); }
+function triggerAccident(reasonText) {
+  raceRunning = false; if (animFrameId) cancelAnimationFrame(animFrameId); crashReason = reasonText; tone(120, 0.25, 'sawtooth', 0.2);
+  const overlay = document.getElementById('raceResultOverlay'), box = document.getElementById('resultBoxEl'), nextBtn = document.getElementById('nextLevelBtn');
+  box.classList.add('crash-box'); document.getElementById('resultIcon').innerText = '💥';
+  document.getElementById('resultTitle').style.color = '#f87171'; document.getElementById('resultTitle').innerText = 'অ্যাক্সিডেন্ট হয়েছে!';
+  document.getElementById('resultDesc').innerHTML = `${reasonText}<br>লেভেল <b>${selectedLevel}</b> আবার শুরু করুন।`;
+  nextBtn.disabled = false; nextBtn.style.display = 'block'; nextBtn.className = 'btn btn-warning'; nextBtn.innerText = `লেভেল ${selectedLevel} আবার শুরু করুন 🔄`;
+  overlay.style.display = 'flex';
+}
+function finishRaceLevel() {
+  raceRunning = false; if (animFrameId) cancelAnimationFrame(animFrameId); crashReason = ''; nextLevelAdWatched = false;
+  let rank = 1; rivalCars.forEach(r => { if (r.distance > playerDistance) rank++; });
+  const winBonus = rank === 1 ? (18 + selectedLevel * 4) : (5 + selectedLevel); updateBalance(winBonus);
+  const overlay = document.getElementById('raceResultOverlay'), box = document.getElementById('resultBoxEl'), nextBtn = document.getElementById('nextLevelBtn'), title = document.getElementById('resultTitle');
+  box.classList.remove('crash-box'); title.style.color = '#facc15';
+  if (rank === 1) {
+    if (selectedLevel < MAX_RACE_LEVELS && state.maxUnlockedLevel === selectedLevel) { state.maxUnlockedLevel = selectedLevel + 1; saveState(); }
+    document.getElementById('resultIcon').innerText = '🏆'; title.innerText = `লেভেল ${selectedLevel} বিজয়ী!`;
+    document.getElementById('resultDesc').innerHTML = `বোনাস: <b>+${winBonus} কয়েন</b> • রোড কয়েন: <b>+${raceEarnedCoins}</b>`;
+    if (selectedLevel < MAX_RACE_LEVELS) { nextBtn.style.display = 'block'; nextBtn.className = 'btn btn-success'; nextBtn.disabled = true; nextBtn.innerText = 'অ্যাড দেখা হচ্ছে...'; overlay.style.display = 'flex'; showAdmobRewardedAd('level_win'); return; }
+    else nextBtn.style.display = 'none';
+  } else {
+    document.getElementById('resultIcon').innerText = '🥈'; title.innerText = `পজিশন #${rank}`;
+    document.getElementById('resultDesc').innerHTML = `১ম হতে হবে। বোনাস: <b>+${winBonus}</b>`;
+    nextBtn.disabled = false; nextBtn.style.display = 'block'; nextBtn.innerText = `লেভেল ${selectedLevel} আবার খেলুন 🔄`;
+  }
+  overlay.style.display = 'flex';
+}
+function gameLoop() {
+  if (!raceRunning) return;
+  const carCfg = CATALOG.cars.find(c => c.id === state.equipped.car) || CATALOG.cars[0], desCfg = CATALOG.designs.find(d => d.id === state.equipped.design) || CATALOG.designs[0], roadCfg = CATALOG.roads.find(r => r.id === state.equipped.road) || CATALOG.roads[0];
+  const normalCruise = 6.2 + carCfg.speedBonus + (selectedLevel > 12 ? 1.2 : 0), maxTurboSpeed = normalCruise * 1.92;
+  if (isPowerPressed) playerSpeed += (maxTurboSpeed - playerSpeed) * 0.085; else if (isBrakePressed) playerSpeed += (1.7 - playerSpeed) * 0.14; else playerSpeed += (normalCruise - playerSpeed) * 0.06;
+  playerDistance += playerSpeed; document.getElementById('raceSpeed').innerText = Math.round(playerSpeed * 16) + ' km/h';
+  document.getElementById('raceProgressFill').style.width = Math.min(100, (playerDistance / levelTargetDistance) * 100) + '%';
+  const W = canvas.width, H = canvas.height, roadWidth = Math.min(W * 0.84, 370);
+  roadCurve = Math.sin(playerDistance * 0.0014) * (selectedLevel >= 13 ? Math.min(46, (W - roadWidth) * 0.24) : 0);
+  const roadLeft = (W - roadWidth) / 2 + roadCurve, roadRight = roadLeft + roadWidth;
+  ctx.fillStyle = roadCfg.bg; ctx.fillRect(0, 0, W, H); ctx.fillStyle = roadCfg.road; ctx.fillRect(roadLeft, 0, roadWidth, H);
+  roadOffset = (roadOffset + playerSpeed) % 70; ctx.fillStyle = roadCfg.curb; ctx.fillRect(roadLeft - 8, 0, 8, H); ctx.fillRect(roadRight, 0, 8, H);
+  ctx.strokeStyle = roadCfg.line; ctx.lineWidth = 4; ctx.setLineDash([36, 34]); ctx.lineDashOffset = -roadOffset;
+  ctx.beginPath(); ctx.moveTo(roadLeft + roadWidth / 3, 0); ctx.lineTo(roadLeft + roadWidth / 3, H); ctx.moveTo(roadLeft + (roadWidth * 2) / 3, 0); ctx.lineTo(roadLeft + (roadWidth * 2) / 3, H); ctx.stroke(); ctx.setLineDash([]);
+  const carW = 46, carH = 84, playerScreenY = H - 215;
+  playerX = Math.max(roadLeft + carW / 2 + 8, Math.min(roadRight - carW / 2 - 8, playerX + steeringAngle * (isPowerPressed ? 8.2 : 6.0) + roadCurve * 0.012));
+  frameCounter++;
+  if (frameCounter % 55 === 0) coinsOnRoad.push({ x: roadLeft + 32 + Math.random() * (roadWidth - 64), y: -35, r: 14 });
+  if (frameCounter % Math.max(42, 165 - selectedLevel * 5) === 0) hazards.push({ x: roadLeft + 38 + Math.random() * (roadWidth - 76), y: -50, w: 48, h: 24, vx: selectedLevel >= 16 ? (Math.random() < 0.5 ? -1.4 : 1.4) : 0 });
+  for (let i = coinsOnRoad.length - 1; i >= 0; i--) { const c = coinsOnRoad[i]; c.y += playerSpeed; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fillStyle = '#facc15'; ctx.fill(); if (Math.abs(c.x - playerX) < (carW / 2 + c.r) && Math.abs(c.y - (playerScreenY + carH / 2)) < (carH / 2 + c.r)) { updateBalance(1); raceEarnedCoins++; coinsOnRoad.splice(i, 1); continue; } if (c.y > H + 40) coinsOnRoad.splice(i, 1); }
+  for (let i = hazards.length - 1; i >= 0; i--) { const h = hazards[i]; h.y += playerSpeed; h.x += h.vx; if (h.x < roadLeft + 32 || h.x > roadRight - 32) h.vx *= -1; ctx.fillStyle = '#dc2626'; ctx.fillRect(h.x - h.w / 2, h.y - h.h / 2, h.w, h.h); if (Math.abs(h.x - playerX) < (carW / 2 + h.w / 2 - 6) && Math.abs(h.y - (playerScreenY + carH / 2)) < (carH / 2 + h.h / 2 - 6)) { triggerAccident('ব্যারিয়ারে ধাক্কা লেগেছে!'); return; } if (h.y > H + 50) hazards.splice(i, 1); }
+  let currentRank = 1;
+  rivalCars.forEach((rival, idx) => {
+    const gap = playerDistance - rival.distance;
+    rival.distance += rival.baseSpeed + (gap > 520 ? 1.65 : (gap < -520 ? -0.6 : 0));
+    rival.x = Math.max(roadLeft + carW / 2 + 10, Math.min(roadRight - carW / 2 - 10, rival.x + Math.sin((frameCounter + idx * 55) * 0.032) * (selectedLevel >= 13 ? 1.85 : 0.9)));
+    if (rival.distance > playerDistance) currentRank++;
+    const relY = playerScreenY - (rival.distance - playerDistance);
+    if (relY > -130 && relY < H + 130) { drawHypercar(rival.x, relY, carW, carH, rival.type, rival.primary, rival.secondary, rival.accent, rival.trim, false, true, 0); if (Math.abs(rival.x - playerX) < carW - 8 && Math.abs(relY - playerScreenY) < carH - 12) triggerAccident('প্রতিদ্বন্দ্বী গাড়ির সাথে ধাক্কা লেগেছে!'); }
+  });
+  if (!raceRunning) return;
+  document.getElementById('hudRank').innerText = currentRank === 1 ? '1st' : currentRank + 'th';
+  drawHypercar(playerX, playerScreenY, carW, carH, carCfg.bodyType, carCfg.primary, carCfg.secondary, desCfg.accent, desCfg.trim, desCfg.neon, isPowerPressed, steeringAngle * 0.16);
+  if (playerDistance >= levelTargetDistance) { finishRaceLevel(); return; }
+  animFrameId = requestAnimationFrame(gameLoop);
+}
+
+/* ================= 1. LUDO (FULL CLASSIC DESIGN) ================= */
+const lCanvas = document.getElementById('ludoCanvas'), lCtx = lCanvas.getContext('2d'), S = 40;
+const L_PATH = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+const L_HOME = { red:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], green:[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]], yellow:[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]] };
+const L_START = { red:0, green:13, yellow:26, blue:39 }, L_SAFE = [0,8,13,21,26,34,39,47], L_COL = { red:'#e11d48', green:'#16a34a', yellow:'#eab308', blue:'#2563eb' }, L_LIGHT = { red:'#fda4af', green:'#86efac', yellow:'#fef08a', blue:'#93c5fd' };
+const L_BASE = { red:[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]], green:[[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]], yellow:[[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]], blue:[[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]] };
+const D_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'], L_TEAM = { red:'A', yellow:'A', green:'B', blue:'B' };
+let lPlayers=[], lBot={}, lTeamMode=false, lTok={}, lTurn=0, lDice=0, lWaitRoll=true, lWaitMove=false, lAnim=false;
+function startLudo(mode) { initAudio(); showScreen('ludoScreen'); lTeamMode=(mode==='team'); if(mode==='1p'){lPlayers=['blue','red','green','yellow'];lBot={blue:false,red:true,green:true,yellow:true};}else if(mode==='2p'){lPlayers=['blue','green'];lBot={blue:false,green:false};}else if(mode==='3p'){lPlayers=['blue','red','green'];lBot={blue:false,red:false,green:false};}else{lPlayers=['blue','red','green','yellow'];lBot={blue:false,red:false,green:false,yellow:false};} ['red','green','yellow','blue'].forEach(c=>{const dk=document.getElementById('dock-'+c),sb=document.getElementById('sub-'+c);document.getElementById('dice-'+c).textContent='🎲';if(lPlayers.includes(c)){dk.classList.remove('hidden');sb.textContent=lTeamMode?(L_TEAM[c]==='A'?'Team A':'Team B'):(lBot[c]?'AI Bot':'Tap Dice');}else dk.classList.add('hidden');}); lTok={}; lPlayers.forEach(c=>lTok[c]=[0,1,2,3].map(()=>({steps:-1}))); lTurn=0; lWaitRoll=true; lWaitMove=false; lAnim=false; lDice=0; lUpdateUI(); lDraw(); document.getElementById('ludoMsg').textContent="BLUE's Turn — Tap Dice!"; }
+function lUpdateUI(){ const a=lPlayers[lTurn]; ['red','green','yellow','blue'].forEach(c=>document.getElementById('dock-'+c).classList.toggle('active',c===a)); }
+function lCoords(c,t,i){ if(t.steps===-1)return L_BASE[c][i]; if(t.steps<=50)return L_PATH[(L_START[c]+t.steps)%52]; if(t.steps<=56)return L_HOME[c][t.steps-51]; return [7,7]; }
+function lMoves(c,r){ const m=[]; lTok[c].forEach((t,i)=>{ if((t.steps===-1&&r===6)||(t.steps>=0&&t.steps+r<=56))m.push(i); }); return m; }
+function onLudoDice(c){ if(!lWaitRoll||lAnim||c!==lPlayers[lTurn]||lBot[c])return; lRoll(c); }
+function lRoll(c){ lWaitRoll=false; const el=document.getElementById('dice-'+c); el.classList.add('rolling'); tone(320,0.08,'triangle'); setTimeout(()=>{ el.classList.remove('rolling'); lDice=Math.floor(Math.random()*6)+1; el.textContent=D_FACES[lDice-1]; tone(450+lDice*45,0.1); const ms=lMoves(c,lDice); if(!ms.length){document.getElementById('ludoMsg').textContent=`${c.toUpperCase()} got ${lDice} — No move`;lDraw();setTimeout(lNext,750);}else if(lBot[c])setTimeout(()=>lExec(c,ms.find(i=>lTok[c][i].steps===-1)??ms[0]),450);else if(ms.length===1)setTimeout(()=>lExec(c,ms[0]),280);else{lWaitMove=true;document.getElementById('ludoMsg').textContent=`Tap a glowing token (${lDice})`;lDraw();} },340); }
+function lExec(c,idx){ lWaitMove=false; lAnim=true; const t=lTok[c][idx],total=t.steps===-1?1:lDice; let moved=0; function step(){ if(moved<total){t.steps=t.steps===-1?0:t.steps+1;moved++;tone(520+moved*30,0.06);lDraw();setTimeout(step,180);}else{lAnim=false;let extra=(lDice===6);if(t.steps<=50){const g=(L_START[c]+t.steps)%52;if(!L_SAFE.includes(g))lPlayers.forEach(op=>{if(op===c||(lTeamMode&&L_TEAM[op]===L_TEAM[c]))return;if(lTok[op].filter(x=>x.steps>=0&&x.steps<=50&&(L_START[op]+x.steps)%52===g).length>=2)return;lTok[op].forEach(ot=>{if(ot.steps>=0&&ot.steps<=50&&(L_START[op]+ot.steps)%52===g){ot.steps=-1;extra=true;tone(180,0.2,'sawtooth');}});});}const won=lTeamMode?lPlayers.filter(p=>L_TEAM[p]===L_TEAM[c]).every(p=>lTok[p].every(x=>x.steps===56)):lTok[c].every(x=>x.steps===56);if(won){lDraw();updateBalance(15);return showWinner(`🏆 ${lTeamMode?'TEAM '+L_TEAM[c]:c.toUpperCase()} WINS!`,'+15 🪙');}lDraw();if(extra){lWaitRoll=true;document.getElementById('ludoMsg').textContent=`${c.toUpperCase()} EXTRA Turn!`;if(lBot[c])setTimeout(()=>lRoll(c),650);}else setTimeout(lNext,350);} } step(); }
+function lNext(){ lTurn=(lTurn+1)%lPlayers.length; lWaitRoll=true; lWaitMove=false; lUpdateUI(); lDraw(); const c=lPlayers[lTurn]; document.getElementById('ludoMsg').textContent=`${c.toUpperCase()}'s Turn`; if(lBot[c])setTimeout(()=>lRoll(c),600); }
+lCanvas.addEventListener('click',e=>{ if(!lWaitMove||lAnim)return; const r=lCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*(600/r.width),y=(e.clientY-r.top)*(600/r.height),c=lPlayers[lTurn]; for(let i of lMoves(c,lDice)){const[rr,cc]=lCoords(c,lTok[c][i],i);if(Math.hypot(x-(cc+0.5)*S,y-(rr+0.5)*S)<S*0.78)return lExec(c,i);} });
+function lDraw(){ lCtx.clearRect(0,0,600,600); lCtx.fillStyle='#fff'; lCtx.fillRect(0,0,600,600); lCtx.strokeStyle='#64748b'; lCtx.lineWidth=1.6; for(let r=0;r<15;r++)for(let c=0;c<15;c++)lCtx.strokeRect(c*S,r*S,S,S); const box=(r,c,col)=>{lCtx.fillStyle=col;lCtx.fillRect(c*S,r*S,6*S,6*S);lCtx.strokeStyle='#1e293b';lCtx.lineWidth=2;lCtx.strokeRect(c*S,r*S,6*S,6*S);lCtx.fillStyle='#fff';lCtx.beginPath();lCtx.roundRect((c+0.8)*S,(r+0.8)*S,4.4*S,4.4*S,16);lCtx.fill();lCtx.stroke();}; box(0,0,L_COL.red);box(0,9,L_COL.green);box(9,9,L_COL.yellow);box(9,0,L_COL.blue); for(let i=1;i<=5;i++){lCtx.fillStyle=L_COL.red;lCtx.fillRect(i*S,7*S,S,S);lCtx.strokeRect(i*S,7*S,S,S);lCtx.fillStyle=L_COL.green;lCtx.fillRect(7*S,i*S,S,S);lCtx.strokeRect(7*S,i*S,S,S);lCtx.fillStyle=L_COL.yellow;lCtx.fillRect((14-i)*S,7*S,S,S);lCtx.strokeRect((14-i)*S,7*S,S,S);lCtx.fillStyle=L_COL.blue;lCtx.fillRect(7*S,(14-i)*S,S,S);lCtx.strokeRect(7*S,(14-i)*S,S,S);} L_SAFE.forEach(idx=>{const[r,c]=L_PATH[idx];lCtx.fillStyle='rgba(250,204,21,0.28)';lCtx.fillRect(c*S+2,r*S+2,S-4,S-4);lCtx.fillStyle='#334155';lCtx.font='bold 22px sans-serif';lCtx.textAlign='center';lCtx.textBaseline='middle';lCtx.fillText('★',(c+0.5)*S,(r+0.5)*S+1);}); [[6,6,6,9,L_COL.red],[6,6,9,6,L_COL.green],[9,6,9,9,L_COL.yellow],[6,9,9,9,L_COL.blue]].forEach(([x1,y1,x2,y2,col])=>{lCtx.beginPath();lCtx.moveTo(x1*S,y1*S);lCtx.lineTo(7.5*S,7.5*S);lCtx.lineTo(x2*S,y2*S);lCtx.closePath();lCtx.fillStyle=col;lCtx.fill();lCtx.stroke();}); lCtx.fillStyle='#fff';lCtx.beginPath();lCtx.arc(7.5*S,7.5*S,S*0.35,0,Math.PI*2);lCtx.fill();lCtx.stroke(); ['red','green','yellow','blue'].forEach(col=>L_BASE[col].forEach(([r,c])=>{lCtx.beginPath();lCtx.arc((c+0.5)*S,(r+0.5)*S,S*0.48,0,Math.PI*2);lCtx.fillStyle=L_LIGHT[col];lCtx.fill();lCtx.strokeStyle=L_COL[col];lCtx.lineWidth=2.5;lCtx.stroke();})); if(!lPlayers.length)return; const ac=lPlayers[lTurn],vm=lWaitMove?lMoves(ac,lDice):[],stacks={}; lPlayers.forEach(col=>(lTok[col]||[]).forEach((t,i)=>{const[r,c]=lCoords(col,t,i);if(t.steps>=0){const k=r+','+c;stacks[k]=(stacks[k]||0)+1;}})); lPlayers.forEach(col=>(lTok[col]||[]).forEach((t,i)=>{const[r,c]=lCoords(col,t,i),x=(c+0.5)*S,y=(r+0.5)*S;if(col===ac&&vm.includes(i)){lCtx.beginPath();lCtx.arc(x,y,S*0.54,0,Math.PI*2);lCtx.strokeStyle='#0f172a';lCtx.lineWidth=4;lCtx.stroke();}lCtx.beginPath();lCtx.arc(x,y,S*0.38,0,Math.PI*2);lCtx.fillStyle=L_COL[col];lCtx.fill();lCtx.strokeStyle='#fff';lCtx.lineWidth=3;lCtx.stroke();const cnt=t.steps>=0?stacks[r+','+c]:0;if(cnt>=2){lCtx.fillStyle='#0f172a';lCtx.font='bold 11px sans-serif';lCtx.textAlign='center';lCtx.textBaseline='middle';lCtx.fillText('x'+cnt,x,y+1);}})); }
+
+/* ================= 2. CARROM (FULL CLASSIC DESIGN) ================= */
+const crCanvas=document.getElementById('carromCanvas'),crCtx=crCanvas.getContext('2d'); crCtx.setTransform(2,0,0,2,0,0);
+const POCKETS=[{x:26,y:26},{x:374,y:26},{x:26,y:374},{x:374,y:374}];
+let crCoins=[],crStriker={x:200,y:338,vx:0,vy:0,r:13.5},crTurn=1,crScore=[0,0],crMode='free',p1Color='white',p2Color='black',crDragging=false,crDragPos=null,crMoving=false,crScoredOwn=false,crAnimId=null,crBlocked=false,queenPendingTeam=null;
+function startCarrom(mode='free'){ crMode=mode;initAudio();showScreen('carromScreen'); crCoins=[{x:200,y:200,vx:0,vy:0,r:9.5,type:'queen'}]; for(let i=0;i<6;i++){const a=i*Math.PI/3;crCoins.push({x:200+Math.cos(a)*21,y:200+Math.sin(a)*21,vx:0,vy:0,r:9.5,type:i%2===0?'white':'black'});} for(let i=0;i<8;i++){const a=i*Math.PI/4;crCoins.push({x:200+Math.cos(a)*41,y:200+Math.sin(a)*41,vx:0,vy:0,r:9.5,type:i%2===0?'black':'white'});} crTurn=1;crScore=[0,0];crMoving=false;crBlocked=false;queenPendingTeam=null; document.getElementById('crSwapBtn').style.display=mode==='classic'?'inline-block':'none'; resetStriker();updateCarromUI();if(crAnimId)cancelAnimationFrame(crAnimId);crLoop(); }
+function swapCarromColors(){ if(crMoving||crMode!=='classic')return;[p1Color,p2Color]=[p2Color,p1Color];updateCarromUI(); }
+function isSpotClear(x,y){ return !crCoins.some(c=>Math.hypot(c.x-x,c.y-y)<(c.r+crStriker.r+2.5)); }
+function findClearX(tx,y){ const cl=Math.max(72,Math.min(328,tx));if(isSpotClear(cl,y))return{x:cl,b:false};for(let o=2;o<=256;o+=2){if(cl+o<=328&&isSpotClear(cl+o,y))return{x:cl+o,b:false};if(cl-o>=72&&isSpotClear(cl-o,y))return{x:cl-o,b:false};}return{x:cl,b:true}; }
+function resetStriker(){ const isBotSide=(crTurn===1||crTurn===3),y=isBotSide?338:62,sp=findClearX(200,y);crStriker={x:sp.x,y,vx:0,vy:0,r:13.5};crBlocked=sp.b;document.getElementById('crMoveSliderBot').value=Math.round(crStriker.x);document.getElementById('crMoveSliderTop').value=Math.round(crStriker.x); }
+function handleSliderMove(val){ if(crMoving)return;const isBotSide=(crTurn===1||crTurn===3),y=isBotSide?338:62,sp=findClearX(parseFloat(val),y);crStriker.x=sp.x;crStriker.y=y;crBlocked=sp.b; }
+document.getElementById('crMoveSliderBot').addEventListener('input',e=>{if(crTurn===1||crTurn===3)handleSliderMove(e.target.value);});
+document.getElementById('crMoveSliderTop').addEventListener('input',e=>{if(crTurn===2||crTurn===4)handleSliderMove(e.target.value);});
+function getTeamIdx(turn){ return crMode==='doubles'?(turn%2===1?0:1):(turn===1?0:1); }
+function updateCarromUI(){ const covTxt=queenPendingTeam!==null?` • 👑 Cover Pending (T${queenPendingTeam+1})`:''; if(crMode==='doubles'){document.getElementById('crName1').textContent='👥 Team A (P1 & P3)';document.getElementById('crName2').textContent='👥 Team B (P2 & P4)';document.getElementById('crStatus').textContent=`P${crTurn} Turn (Team ${crTurn%2===1?'A':'B'})${covTxt}`;}else if(crMode==='classic'){document.getElementById('crName1').textContent=`${p1Color==='white'?'⚪':'⚫'} P1 (${p1Color.toUpperCase()})`;document.getElementById('crName2').textContent=`${p2Color==='white'?'⚪':'⚫'} P2 (${p2Color.toUpperCase()})`;document.getElementById('crStatus').textContent=(crTurn===1?'P1 Turn (Bottom)':'P2 Turn (Top)')+covTxt;}else{document.getElementById('crName1').textContent='⚪+⚫ P1 (Bottom)';document.getElementById('crName2').textContent='⚪+⚫ P2 (Top)';document.getElementById('crStatus').textContent=(crTurn===1?'P1 Turn (Bottom)':'P2 Turn (Top)')+covTxt;} document.getElementById('crScore1').textContent=crScore[0]+' pts';document.getElementById('crScore2').textContent=crScore[1]+' pts'; const isBotSide=(crTurn===1||crTurn===3); document.getElementById('crBarBot').classList.toggle('active',isBotSide);document.getElementById('crBarTop').classList.toggle('active',!isBotSide); document.getElementById('crMoveBotRow').classList.toggle('hidden',!isBotSide||crMoving);document.getElementById('crMoveTopRow').classList.toggle('hidden',isBotSide||crMoving); }
+function getCrPt(e){ const r=crCanvas.getBoundingClientRect();return{x:(e.clientX-r.left)*(400/r.width),y:(e.clientY-r.top)*(400/r.height)}; }
+crCanvas.addEventListener('pointerdown',e=>{ if(crMoving||crBlocked)return;const p=getCrPt(e);if(Math.hypot(p.x-crStriker.x,p.y-crStriker.y)<42){crDragging=true;crDragPos=p;} });
+window.addEventListener('pointermove',e=>{if(crDragging)crDragPos=getCrPt(e);});
+window.addEventListener('pointerup',()=>{ if(!crDragging)return;crDragging=false;const dx=crStriker.x-crDragPos.x,dy=crStriker.y-crDragPos.y,d=Math.min(Math.hypot(dx,dy),120);if(d>10){const a=Math.atan2(dy,dx),p=d*0.22;crStriker.vx=Math.cos(a)*p;crStriker.vy=Math.sin(a)*p;crMoving=true;crScoredOwn=false;playCarromHit(p*0.4);document.getElementById('crMoveBotRow').classList.add('hidden');document.getElementById('crMoveTopRow').classList.add('hidden');}crDragPos=null; });
+function drawCarromRedLines(){ crCtx.strokeStyle='#b91c1c'; crCtx.lineWidth=2.4; [[56,56,112,112],[344,56,288,112],[56,344,112,288],[344,344,288,288]].forEach(([x1,y1,x2,y2])=>{crCtx.beginPath();crCtx.moveTo(x1,y1);crCtx.lineTo(x2,y2);crCtx.stroke();crCtx.beginPath();crCtx.arc(x1,y1,7,0,Math.PI*2);crCtx.fillStyle='#dc2626';crCtx.fill();}); crCtx.beginPath();crCtx.arc(200,200,48,0,Math.PI*2);crCtx.stroke();crCtx.beginPath();crCtx.arc(200,200,14,0,Math.PI*2);crCtx.fillStyle='#dc2626';crCtx.fill(); [[72,62],[328,62],[72,338],[328,338]].forEach(([x,y])=>{crCtx.beginPath();crCtx.arc(x,y,5,0,Math.PI*2);crCtx.fillStyle='#dc2626';crCtx.fill();}); }
+function crLoop(){ if(!document.getElementById('carromScreen').classList.contains('active'))return; const all=[crStriker,...crCoins]; all.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=0.982;p.vy*=0.982;if(Math.hypot(p.vx,p.vy)<0.08){p.vx=0;p.vy=0;}if(p.x<p.r+8){p.x=p.r+8;p.vx*=-0.8;playCarromHit(Math.abs(p.vx));}if(p.x>392-p.r){p.x=392-p.r;p.vx*=-0.8;playCarromHit(Math.abs(p.vx));}if(p.y<p.r+8){p.y=p.r+8;p.vy*=-0.8;playCarromHit(Math.abs(p.vy));}if(p.y>392-p.r){p.y=392-p.r;p.vy*=-0.8;playCarromHit(Math.abs(p.vy));}}); for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;if(d>0&&d<m){const nx=dx/d,ny=dy/d,ov=(m-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vn<0){const jj=-0.94*vn;a.vx-=jj*nx;a.vy-=jj*ny;b.vx+=jj*nx;b.vy+=jj*ny;playCarromHit(Math.abs(vn));}}} const team=getTeamIdx(crTurn); for(let i=crCoins.length-1;i>=0;i--){const c=crCoins[i];if(POCKETS.some(pk=>Math.hypot(c.x-pk.x,c.y-pk.y)<22)){if(c.type==='queen'){queenPendingTeam=team;crScoredOwn=true;}else if(crMode==='classic'){const myCol=crTurn===1?p1Color:p2Color;if(c.type===myCol){crScore[team]+=10;crScoredOwn=true;if(queenPendingTeam===team){crScore[team]+=50;queenPendingTeam=null;}}else crScore[1-team]+=10;}else{crScore[team]+=10;crScoredOwn=true;if(queenPendingTeam===team){crScore[team]+=50;queenPendingTeam=null;}}crCoins.splice(i,1);updateCarromUI();playPocketSound();}} if(crMoving&&all.every(p=>p.vx===0&&p.vy===0)){crMoving=false;if(queenPendingTeam===team&&!crScoredOwn){crCoins.push({x:200,y:200,vx:0,vy:0,r:9.5,type:'queen'});queenPendingTeam=null;}if(!crCoins.length){updateBalance(15);return showWinner(`🏆 ${crMode==='doubles'?(crScore[0]>=crScore[1]?'TEAM A':'TEAM B'):('P'+(crScore[0]>=crScore[1]?1:2))} WINS!`,`Score: ${crScore[0]} • ${crScore[1]} (+15 🪙)`);}if(!crScoredOwn)crTurn=crMode==='doubles'?((crTurn%4)+1):(crTurn===1?2:1);resetStriker();updateCarromUI();} const bgGrad=crCtx.createRadialGradient(200,200,40,200,200,260);bgGrad.addColorStop(0,'#f5deb3');bgGrad.addColorStop(1,'#deb373');crCtx.fillStyle=bgGrad;crCtx.fillRect(0,0,400,400); crCtx.strokeStyle='#8c4a27';crCtx.lineWidth=3.5;crCtx.strokeRect(48,48,304,304);drawCarromRedLines(); POCKETS.forEach(pk=>{crCtx.beginPath();crCtx.arc(pk.x,pk.y,21,0,Math.PI*2);crCtx.fillStyle='#181412';crCtx.fill();}); if(crDragging&&crDragPos){crCtx.beginPath();crCtx.moveTo(crStriker.x,crStriker.y);crCtx.lineTo(crStriker.x+(crStriker.x-crDragPos.x)*1.6,crStriker.y+(crStriker.y-crDragPos.y)*1.6);crCtx.strokeStyle='#2563eb';crCtx.lineWidth=3;crCtx.setLineDash([6,4]);crCtx.stroke();crCtx.setLineDash([]);} crCoins.forEach(c=>{crCtx.beginPath();crCtx.arc(c.x,c.y,c.r,0,Math.PI*2);crCtx.fillStyle=c.type==='queen'?'#e11d48':(c.type==='white'?'#fffaf0':'#1f2937');crCtx.fill();crCtx.strokeStyle='#0f172a';crCtx.lineWidth=1.8;crCtx.stroke();}); crCtx.beginPath();crCtx.arc(crStriker.x,crStriker.y,crStriker.r,0,Math.PI*2);crCtx.fillStyle=crBlocked?'#ef4444':'#0ea5e9';crCtx.fill(); crAnimId=requestAnimationFrame(crLoop); }
+
+/* ================= 3. BUBBLE SHOOTER (FULL SCREEN + BOMBS + DESCENT + SAVE) ================= */
+const bCanvas=document.getElementById('bubbleCanvas'),bCtx=bCanvas.getContext('2d');
+const BCOLS=['#ef4444','#22c55e','#3b82f6','#facc15','#e879f9','#06b6d4'],B_PATTERNS=['PILLARS','WAVE','DIAMOND','CHECKER','ARCH','RAINBOW'];
+const MAX_BUBBLE_LEVELS=50,ROWS=8,COLS=10;
+let VW=380,VH=620,BR=17,GX=20,GY=24,DX=37,DY=34,SHOOTER_Y=565;
+let bGrid=[],bBall=null,bScore=0,bLvl=1,bShots=35,bAng=-Math.PI/2,bubbleRunning=false,bAiming=false;
+let bDropOffset=0,bTimer=12,bTimerId=null,bLastTick=0,bBlasts=[];
+function saveBubbleProgress(lvl,score){ localStorage.setItem('bubble_saved_level',String(lvl)); localStorage.setItem('bubble_saved_score',String(score)); const el=document.getElementById('bubbleSavedStatus'); if(el)el.innerText='Lvl '+lvl; }
+function stopBubbleTimer(){ if(bTimerId){clearInterval(bTimerId);bTimerId=null;} }
+function setupBubbleCanvasFullScreen(){
+  const rect=bCanvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,3);
+  VW=Math.max(320,Math.floor(rect.width||window.innerWidth)); VH=Math.max(460,Math.floor(rect.height||(window.innerHeight-80)));
+  bCanvas.width=VW*dpr; bCanvas.height=VH*dpr; bCtx.setTransform(dpr,0,0,dpr,0,0);
+  DX=VW/COLS; BR=Math.min(24,DX*0.46); GX=DX/2; GY=BR+10; DY=BR*1.92; SHOOTER_Y=VH-Math.max(54,BR*3.1);
+  if(bBall&&!bBall.m){bBall.x=VW/2;bBall.y=SHOOTER_Y;}
+}
+function openBubbleGame(){
+  initAudio(); showScreen('bubbleScreen'); document.getElementById('bubbleRoundOverlay').classList.remove('active');
+  requestAnimationFrame(()=>{ setupBubbleCanvasFullScreen(); bLvl=Math.min(MAX_BUBBLE_LEVELS,Math.max(1,parseInt(localStorage.getItem('bubble_saved_level'))||1)); bScore=parseInt(localStorage.getItem('bubble_saved_score'))||0; initBubbleShooter(); });
+}
+function nextBubbleLevel(){ bLvl=(bLvl%MAX_BUBBLE_LEVELS)+1; saveBubbleProgress(bLvl,bScore); initBubbleShooter(); }
+function prevBubbleLevel(){ bLvl=bLvl>1?bLvl-1:MAX_BUBBLE_LEVELS; initBubbleShooter(); }
+function startBubbleTimer(){
+  stopBubbleTimer(); bTimer=Math.max(7,13-Math.floor((bLvl-1)/8)); document.getElementById('bubbleTimer').innerText=bTimer;
+  bTimerId=setInterval(()=>{ if(!bubbleRunning)return; bTimer--; document.getElementById('bubbleTimer').innerText=bTimer; if(bTimer<=0){ bTimer=Math.max(7,13-Math.floor((bLvl-1)/8)); document.getElementById('bubbleTimer').innerText=bTimer; bDropOffset+=DY*0.55; tone(220,0.08,'triangle',0.06); checkBubbleDescentLimit(); } },1000);
+}
+function showBubbleRoundOverlay(title,sub){
+  bubbleRunning=false; stopBubbleTimer(); tone(150,0.2,'sawtooth',0.12);
+  document.getElementById('bubbleOverlayTitle').innerText=title; document.getElementById('bubbleOverlaySub').innerText=sub;
+  document.getElementById('bubbleRoundOverlay').classList.add('active');
+}
+function restartBubbleRoundNow(){ document.getElementById('bubbleRoundOverlay').classList.remove('active'); setupBubbleCanvasFullScreen(); initBubbleShooter(); }
+function checkBubbleDescentLimit(){
+  let maxY=0; bGrid.forEach((row,r)=>row.forEach(col=>{if(col){const y=GY+r*DY+bDropOffset+BR;if(y>maxY)maxY=y;}}));
+  if(maxY>=SHOOTER_Y-BR*1.8) showBubbleRoundOverlay('বল নিচে নেমে এসেছে!',`লেভেল ${bLvl} নতুন করে শুরু করুন।`);
+}
+function initBubbleShooter(){
+  stopBubbleTimer(); document.getElementById('bubbleRoundOverlay').classList.remove('active'); setupBubbleCanvasFullScreen();
+  bGrid=Array.from({length:ROWS},()=>Array(COLS).fill(null)); bDropOffset=0; bBlasts=[];
+  const pat=B_PATTERNS[(bLvl-1)%B_PATTERNS.length]; bShots=Math.max(18,42-Math.floor((bLvl-1)/4));
+  document.getElementById('bubbleLvl').innerText=bLvl; document.getElementById('bubbleShots').innerText=bShots;
+  document.getElementById('bubbleScore').innerText=bScore; document.getElementById('bubbleSavedStatus').innerText='Lvl '+bLvl;
+  const colCount=Math.min(BCOLS.length,4+Math.floor(bLvl/10));
+  for(let r=0;r<6;r++)for(let c=0;c<COLS;c++){
+    let place=true;
+    if(pat==='PILLARS')place=(c%3!==1)||r<2; else if(pat==='DIAMOND')place=Math.abs(c-4.5)+r*0.7<5.4; else if(pat==='ARCH')place=r<6-Math.abs(c-4.5)*0.65; else if(pat==='CHECKER')place=(r+c)%2===0||r<2; else if(pat==='WAVE')place=r<5+Math.round(Math.sin(c*0.9));
+    if(place)bGrid[r][c]=BCOLS[pat==='RAINBOW'?(c%colCount):((r*2+c+bLvl)%colCount)];
+  }
+  // Place 2-3 scattered BOMB bubbles in the grid
+  const bombSpots=[[2,1],[3,4],[4,8]];
+  bombSpots.forEach(([br,bc])=>{ if(bGrid[br]&&bGrid[br][bc])bGrid[br][bc]='BOMB'; });
+  bBall={x:VW/2,y:SHOOTER_Y,vx:0,vy:0,col:BCOLS[Math.floor(Math.random()*colCount)],m:false};
+  bubbleRunning=true; bLastTick=performance.now(); startBubbleTimer(); bubbleLoop();
+}
+function triggerBombExplosion(r,c){
+  const cx=GX+c*DX, cy=GY+r*DY+bDropOffset;
+  bBlasts.push({x:cx,y:cy,rad:BR*1.2,alpha:0.95});
+  playBombBlast();
+  let popped=0;
+  for(let rr=0;rr<bGrid.length;rr++)for(let cc=0;cc<COLS;cc++){
+    if(!bGrid[rr]?.[cc])continue;
+    const bx=GX+cc*DX, by=GY+rr*DY+bDropOffset;
+    if(Math.hypot(bx-cx,by-cy)<=BR*4.4){
+      const wasBomb=(bGrid[rr][cc]==='BOMB'&&!(rr===r&&cc===c));
+      bGrid[rr][cc]=null; popped++;
+      if(wasBomb)triggerBombExplosion(rr,cc);
     }
-
-    function init() {
-        document.getElementById('userBalance').innerText = state.balance;
-        document.getElementById('userEmail').value = state.email;
-        document.getElementById('savedPhone').value = state.phone;
-        document.getElementById('withdrawAccount').value = state.phone;
-
-        if (state.pendingWithdraw) {
-            document.getElementById('processingNotice').style.display = 'block';
-        }
-        updateLevelUI();
-        updateSelectedPreview();
-        renderShop();
+  }
+  bScore+=popped*25; updateBalance(2);
+}
+function getCluster(r,c){ const target=bGrid[r]?.[c];if(!target||target==='BOMB')return[];const vis=new Set([r+','+c]),q=[[r,c]],out=[];while(q.length){const[cr,cc]=q.shift();out.push([cr,cc]);[[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]].forEach(([nr,nc])=>{const key=nr+','+nc;if(nr>=0&&nr<bGrid.length&&nc>=0&&nc<COLS&&!vis.has(key)&&bGrid[nr]?.[nc]===target){vis.add(key);q.push([nr,nc]);}});}return out; }
+function popMatchesAndFloating(r,c){
+  if(bGrid[r]?.[c]==='BOMB'){ triggerBombExplosion(r,c); }
+  else {
+    const cluster=getCluster(r,c);
+    if(cluster.length>=3){
+      cluster.forEach(([pr,pc])=>{if(bGrid[pr][pc]==='BOMB')triggerBombExplosion(pr,pc);else bGrid[pr][pc]=null;});
+      bScore+=cluster.length*15; updateBalance(1); playBubblePop(cluster.length);
     }
-
-    function updateBalance(amount) {
-        state.balance += amount;
-        if (state.balance < 0) state.balance = 0;
-        saveState();
-        document.getElementById('userBalance').innerText = state.balance;
-        document.getElementById('raceCoins').innerText = state.balance;
+  }
+  const conn=new Set(),q=[]; for(let cc=0;cc<COLS;cc++)if(bGrid[0]?.[cc]){conn.add('0,'+cc);q.push([0,cc]);}
+  while(q.length){const[cr,cc]=q.shift();[[cr-1,cc],[cr+1,cc],[cr,cc-1],[cr,cc+1]].forEach(([nr,nc])=>{const key=nr+','+nc;if(nr>=0&&nr<bGrid.length&&nc>=0&&nc<COLS&&!conn.has(key)&&bGrid[nr]?.[nc]){conn.add(key);q.push([nr,nc]);}});}
+  let dropped=0; for(let rr=0;rr<bGrid.length;rr++)for(let cc=0;cc<COLS;cc++)if(bGrid[rr][cc]&&!conn.has(rr+','+cc)){bGrid[rr][cc]=null;dropped++;}
+  if(dropped)bScore+=dropped*20;
+  document.getElementById('bubbleScore').innerText=bScore; saveBubbleProgress(bLvl,bScore);
+  if(bGrid.every(row=>row.every(cell=>!cell))){
+    bubbleRunning=false; stopBubbleTimer(); updateBalance(10);
+    setTimeout(()=>{ if(bLvl>=MAX_BUBBLE_LEVELS){saveBubbleProgress(1,bScore);return showWinner('🏆 50 LEVELS CLEARED!',`Score: ${bScore}`);} bLvl++; saveBubbleProgress(bLvl,bScore); initBubbleShooter(); },450);
+  } else if(bShots<=0) showBubbleRoundOverlay('শট শেষ!',`লেভেল ${bLvl} নতুন করে শুরু করুন।`);
+}
+bCanvas.addEventListener('pointerdown',e=>{
+  if(!bubbleRunning)return;
+  const r=bCanvas.getBoundingClientRect(), px=(e.clientX-r.left)*(VW/r.width), py=(e.clientY-r.top)*(VH/r.height);
+  // Direct tap on a bomb bubble detonates it immediately
+  for(let rr=0;rr<bGrid.length;rr++)for(let cc=0;cc<COLS;cc++){
+    if(bGrid[rr]?.[cc]==='BOMB'){
+      const bx=GX+cc*DX, by=GY+rr*DY+bDropOffset;
+      if(Math.hypot(px-bx,py-by)<=BR*1.35){ triggerBombExplosion(rr,cc); popMatchesAndFloating(rr,cc); return; }
     }
-
-    function switchTab(tabName) {
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
-
-        document.getElementById('tab-' + tabName).classList.add('active');
-        document.getElementById('nav-' + tabName).classList.add('active');
+  }
+  bAiming=true; updateBubbleAngle(e);
+});
+bCanvas.addEventListener('pointermove',e=>{if(bAiming)updateBubbleAngle(e);});
+window.addEventListener('pointerup',()=>{if(!bAiming||!bubbleRunning||bBall.m||bShots<=0)return;bAiming=false;bShots--;document.getElementById('bubbleShots').innerText=bShots;bBall.vx=Math.cos(bAng)*15;bBall.vy=Math.sin(bAng)*15;bBall.m=true;playCarromHit(2);});
+function updateBubbleAngle(e){ if(!bubbleRunning||bBall.m)return;const r=bCanvas.getBoundingClientRect();bAng=Math.min(-0.22,Math.max(-Math.PI+0.22,Math.atan2((e.clientY-r.top)*(VH/r.height)-SHOOTER_Y,(e.clientX-r.left)*(VW/r.width)-VW/2))); }
+function drawGloss(x,y,r,col){
+  bCtx.save(); bCtx.beginPath(); bCtx.arc(x,y,r,0,Math.PI*2);
+  if(col==='BOMB'){
+    const g=bCtx.createRadialGradient(x-r*0.3,y-r*0.3,1,x,y,r);
+    g.addColorStop(0,'#f97316'); g.addColorStop(0.45,'#111827'); g.addColorStop(1,'#000000');
+    bCtx.fillStyle=g; bCtx.fill(); bCtx.lineWidth=2.2; bCtx.strokeStyle='#facc15'; bCtx.stroke();
+    bCtx.font=`bold ${Math.round(r*1.05)}px sans-serif`; bCtx.textAlign='center'; bCtx.textBaseline='middle'; bCtx.fillText('💣',x,y+1);
+  } else {
+    const g=bCtx.createRadialGradient(x-r*0.35,y-r*0.35,1,x,y,r);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(0.26,col); g.addColorStop(1,'#111827');
+    bCtx.fillStyle=g; bCtx.fill(); bCtx.lineWidth=1.5; bCtx.strokeStyle='rgba(255,255,255,0.45)'; bCtx.stroke();
+  }
+  bCtx.restore();
+}
+function bubbleLoop(now=performance.now()){
+  if(!bubbleRunning)return; const dt=Math.min(0.05,(now-bLastTick)/1000); bLastTick=now; bDropOffset+=(2.0+bLvl*0.11)*dt;
+  bCtx.fillStyle='#090d16'; bCtx.fillRect(0,0,VW,VH);
+  const dangerY=SHOOTER_Y-BR*1.8; bCtx.strokeStyle='rgba(239,68,68,0.55)'; bCtx.setLineDash([6,6]); bCtx.beginPath(); bCtx.moveTo(8,dangerY); bCtx.lineTo(VW-8,dangerY); bCtx.stroke(); bCtx.setLineDash([]);
+  bGrid.forEach((row,r)=>row.forEach((col,c)=>{if(col)drawGloss(GX+c*DX,GY+r*DY+bDropOffset,BR,col);}));
+  for(let i=bBlasts.length-1;i>=0;i--){ const bl=bBlasts[i]; bCtx.save(); bCtx.beginPath(); bCtx.arc(bl.x,bl.y,bl.rad,0,Math.PI*2); bCtx.fillStyle=`rgba(251,146,60,${bl.alpha*0.45})`; bCtx.fill(); bCtx.strokeStyle=`rgba(250,204,21,${bl.alpha})`; bCtx.lineWidth=3; bCtx.stroke(); bCtx.restore(); bl.rad+=6.5; bl.alpha-=0.07; if(bl.alpha<=0)bBlasts.splice(i,1); }
+  if(!bBall.m){bCtx.strokeStyle='#facc15';bCtx.lineWidth=2.5;bCtx.setLineDash([8,6]);bCtx.beginPath();bCtx.moveTo(VW/2,SHOOTER_Y);bCtx.lineTo(VW/2+Math.cos(bAng)*380,SHOOTER_Y+Math.sin(bAng)*380);bCtx.stroke();bCtx.setLineDash([]);}
+  else{
+    bBall.x+=bBall.vx; bBall.y+=bBall.vy;
+    if(bBall.x<BR+2||bBall.x>VW-BR-2){bBall.vx*=-1;playCarromHit(1);}
+    const hit=bBall.y<=GY+bDropOffset||bGrid.some((row,r)=>row.some((col,c)=>col&&Math.hypot(bBall.x-(GX+c*DX),bBall.y-(GY+r*DY+bDropOffset))<BR*1.85));
+    if(hit){
+      const rr=Math.max(0,Math.min(ROWS+4,Math.round((bBall.y-GY-bDropOffset)/DY))),cc=Math.max(0,Math.min(COLS-1,Math.round((bBall.x-GX)/DX)));
+      while(bGrid.length<=rr)bGrid.push(Array(COLS).fill(null));
+      if(bGrid[rr][cc]==='BOMB'){ triggerBombExplosion(rr,cc); popMatchesAndFloating(rr,cc); }
+      else { bGrid[rr][cc]=bBall.col; popMatchesAndFloating(rr,cc); }
+      const colCount=Math.min(BCOLS.length,4+Math.floor(bLvl/10)); bBall={x:VW/2,y:SHOOTER_Y,vx:0,vy:0,col:BCOLS[Math.floor(Math.random()*colCount)],m:false};
     }
-
-    // Level Selection (1 to 12)
-    function changeSelectedLevel(dir) {
-        const next = selectedLevel + dir;
-        if (next >= 1 && next <= state.maxUnlockedLevel && next <= 12) {
-            selectedLevel = next;
-            updateLevelUI();
-        }
-    }
-
-    function updateLevelUI() {
-        document.getElementById('selectedLevelText').innerText = selectedLevel;
-        document.getElementById('startBtnLvl').innerText = selectedLevel;
-        document.getElementById('prevLvlBtn').disabled = (selectedLevel <= 1);
-        document.getElementById('nextLvlBtn').disabled = (selectedLevel >= state.maxUnlockedLevel || selectedLevel >= 12);
-
-        const rivalsCount = Math.min(5, 2 + Math.floor(selectedLevel / 3));
-        const diffLabel = selectedLevel <= 4 ? 'লং হাইওয়ে ট্র্যাক' : (selectedLevel <= 8 ? 'হাই-স্পিড চ্যালেঞ্জ' : 'এক্সট্রিম মাস্টার ট্র্যাক');
-        document.getElementById('levelDifficultyText').innerText = `${diffLabel} • ${rivalsCount} প্রতিদ্বন্দ্বী গাড়ি`;
-    }
-
-    // Shop Logic
-    function switchShopTab(category) {
-        currentShopCategory = category;
-        document.querySelectorAll('.shop-tab-btn').forEach(btn => btn.classList.remove('active'));
-        document.getElementById('shopTab-' + category).classList.add('active');
-        renderShop();
-    }
-
-    function updateSelectedPreview() {
-        const car = CATALOG.cars.find(c => c.id === state.equipped.car) || CATALOG.cars[0];
-        const des = CATALOG.designs.find(d => d.id === state.equipped.design) || CATALOG.designs[0];
-        const road = CATALOG.roads.find(r => r.id === state.equipped.road) || CATALOG.roads[0];
-
-        document.getElementById('heroCarEmoji').innerText = car.icon;
-        document.getElementById('currentCarLabel').innerText = car.name;
-        document.getElementById('currentDesignLabel').innerText = des.name;
-        document.getElementById('currentRoadLabel').innerText = road.name;
-    }
-
-    function renderShop() {
-        const grid = document.getElementById('shopItemsGrid');
-        grid.innerHTML = '';
-        const items = CATALOG[currentShopCategory];
-        const equipKey = currentShopCategory === 'cars' ? 'car' : (currentShopCategory === 'designs' ? 'design' : 'road');
-
-        items.forEach(item => {
-            const isUnlocked = state.unlocked.includes(item.id);
-            const isEquipped = state.equipped[equipKey] === item.id;
-
-            const card = document.createElement('div');
-            card.className = 'shop-item' + (isEquipped ? ' equipped' : '');
-
-            let btnHtml = '';
-            if (isEquipped) {
-                btnHtml = `<button class="shop-btn" style="background:#16a34a; color:white;" disabled>✓ সিলেক্টেড</button>`;
-            } else if (isUnlocked) {
-                btnHtml = `<button class="shop-btn" style="background:#2563eb; color:white;" onclick="equipItem('${equipKey}', '${item.id}')">সিলেক্ট করুন</button>`;
-            } else {
-                btnHtml = `<button class="shop-btn" style="background:#d97706; color:white;" onclick="buyItem('${equipKey}', '${item.id}', ${item.price})">🪙 ${item.price} কিনুন</button>`;
-            }
-
-            card.innerHTML = `
-                <div class="shop-icon">${item.icon}</div>
-                <div class="shop-name">${item.name}</div>
-                <div class="shop-meta">${isUnlocked ? 'আনলক করা আছে' : 'দাম: ' + item.price + ' কয়েন'}</div>
-                ${btnHtml}
-            `;
-            grid.appendChild(card);
-        });
-    }
-
-    function buyItem(equipKey, itemId, price) {
-        if (state.balance < price) {
-            alert("পর্যাপ্ত কয়েন নেই! রেস জিতে বা ভিডিও অ্যাড দেখে আরও কয়েন জমান।");
-            return;
-        }
-        updateBalance(-price);
-        state.unlocked.push(itemId);
-        state.equipped[equipKey] = itemId;
-        saveState();
-        updateSelectedPreview();
-        renderShop();
-        alert("অভিনন্দন! নতুন গাড়ি/ডিজাইন/রোড আনলক করে সেট করা হয়েছে।");
-    }
-
-    function equipItem(equipKey, itemId) {
-        state.equipped[equipKey] = itemId;
-        saveState();
-        updateSelectedPreview();
-        renderShop();
-    }
-
-    // Profile & Withdraw Logic
-    function saveProfile() {
-        const email = document.getElementById('userEmail').value;
-        const phone = document.getElementById('savedPhone').value;
-        if (!email || !phone) {
-            alert("অনুগ্রহ করে ইমেইল এবং ফোন নাম্বার উভয়ই দিন।");
-            return;
-        }
-        state.email = email;
-        state.phone = phone;
-        localStorage.setItem('user_email', email);
-        localStorage.setItem('user_phone', phone);
-        document.getElementById('withdrawAccount').value = phone;
-        alert("প্রোফাইল সফলভাবে সেভ করা হয়েছে!");
-    }
-
-    function submitWithdrawal() {
-        const method = document.getElementById('paymentMethod').value;
-        const account = document.getElementById('withdrawAccount').value;
-        const amount = parseInt(document.getElementById('withdrawAmountSelect').value);
-
-        if (!account || account.length < 11) {
-            alert("অনুগ্রহ করে সঠিক ১১ ডিজিটের বিকাশ/নগদ নম্বর দিন।");
-            return;
-        }
-        if (state.balance < amount) {
-            alert("আপনার একাউন্টে পর্যাপ্ত কয়েন নেই! প্রয়োজন: " + amount + " কয়েন।");
-            return;
-        }
-
-        updateBalance(-amount);
-        state.pendingWithdraw = true;
-        localStorage.setItem('pending_withdraw', 'true');
-        document.getElementById('processingNotice').style.display = 'block';
-        alert(method + " নম্বর " + account + "-এ " + amount + " কয়েনের উইথড্রয়াল রিকোয়েস্ট জমা হয়েছে। প্রসেস হতে ১০ দিন সময় লাগবে।");
-    }
-
-    // AdMob Rewarded Ad Bridge
-    function showAdmobRewardedAd(purpose = 'manual') {
-        adPurpose = purpose;
-        if (window.Android && typeof window.Android.showRewardedAd === 'function') {
-            window.Android.showRewardedAd(ADMOB_AD_UNIT_ID);
-        } else {
-            showSimulatedAd();
-        }
-    }
-
-    function onRewardedAdCompleted() {
-        updateBalance(10);
-        if (adPurpose === 'level_win') {
-            nextLevelAdWatched = true;
-            const nextBtn = document.getElementById('nextLevelBtn');
-            if (selectedLevel < 12) {
-                nextBtn.disabled = false;
-                nextBtn.innerText = `লেভেল ${selectedLevel + 1} শুরু করুন ➡️`;
-            }
-        }
-        alert("অভিনন্দন! ভিডিও দেখার জন্য ১০ কয়েন রিওয়ার্ড পেয়েছেন।");
-    }
-
-    function showSimulatedAd() {
-        const modal = document.getElementById('adModal');
-        const timerEl = document.getElementById('modalTimer');
-        const closeBtn = document.getElementById('modalCloseBtn');
-        const titleEl = document.getElementById('modalTitle');
-        const bodyEl = document.getElementById('modalBody');
-
-        titleEl.innerText = "বিজ্ঞাপন চলছে...";
-        bodyEl.innerText = "অ্যাড শেষ হওয়ার পরেই আপনি পরবর্তী লেভেলে যেতে পারবেন।";
-        timerEl.style.display = 'block';
-        closeBtn.style.display = 'none';
-        modal.classList.add('active');
-
-        let left = 10;
-        timerEl.innerText = left;
-
-        let interval = setInterval(() => {
-            left--;
-            timerEl.innerText = left;
-            if (left <= 0) {
-                clearInterval(interval);
-                updateBalance(10);
-                if (adPurpose === 'level_win') {
-                    nextLevelAdWatched = true;
-                    const nextBtn = document.getElementById('nextLevelBtn');
-                    if (selectedLevel < 12) {
-                        nextBtn.disabled = false;
-                        nextBtn.innerText = `লেভেল ${selectedLevel + 1} শুরু করুন ➡️`;
-                    }
-                }
-                titleEl.innerText = "অ্যাড সম্পন্ন হয়েছে!";
-                bodyEl.innerText = "আপনার ওয়ালেটে ১০ কয়েন যোগ হয়েছে। এখন পরবর্তী লেভেলে যেতে পারবেন।";
-                closeBtn.style.display = 'block';
-            }
-        }, 1000);
-    }
-
-    function closeModal() {
-        document.getElementById('adModal').classList.remove('active');
-    }
-
-    // ================= LONG-TRACK ACCIDENT & 12-LEVEL RACING ENGINE =================
-    let raceRunning = false;
-    let animFrameId = null;
-    let steeringAngle = 0; // -1 to +1
-    let isPowerPressed = false;
-    let isBrakePressed = false;
-
-    let playerX = 0;
-    let playerSpeed = 0;
-    let playerDistance = 0;
-    let levelTargetDistance = 6000;
-    let roadOffset = 0;
-
-    let rivalCars = [];
-    let coinsOnRoad = [];
-    let hazards = [];
-    let frameCounter = 0;
-    let raceEarnedCoins = 0;
-    let crashReason = '';
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const wheelEl = document.getElementById('steeringWheel');
-    const powerEl = document.getElementById('powerPedal');
-    const brakeEl = document.getElementById('brakePedal');
-
-    // Steering Wheel Rotation Controls
-    let wheelActive = false;
-    let wheelStartX = 0;
-
-    function handleWheelStart(clientX) {
-        wheelActive = true;
-        wheelStartX = clientX;
-    }
-    function handleWheelMove(clientX) {
-        if (!wheelActive) return;
-        const delta = clientX - wheelStartX;
-        steeringAngle = Math.max(-1, Math.min(1, delta / 52));
-        wheelEl.style.transform = `rotate(${steeringAngle * 80}deg)`;
-    }
-    function handleWheelEnd() {
-        wheelActive = false;
-        steeringAngle = 0;
-        wheelEl.style.transform = 'rotate(0deg)';
-    }
-
-    wheelEl.addEventListener('touchstart', e => { e.preventDefault(); handleWheelStart(e.touches[0].clientX); }, { passive: false });
-    wheelEl.addEventListener('touchmove', e => { e.preventDefault(); handleWheelMove(e.touches[0].clientX); }, { passive: false });
-    wheelEl.addEventListener('touchend', handleWheelEnd);
-    wheelEl.addEventListener('mousedown', e => handleWheelStart(e.clientX));
-    window.addEventListener('mousemove', e => handleWheelMove(e.clientX));
-    window.addEventListener('mouseup', handleWheelEnd);
-
-    // Power & Brake Controls
-    function setPower(val) {
-        isPowerPressed = val;
-        if (val) {
-            powerEl.classList.add('pressed');
-            setBrake(false);
-        } else {
-            powerEl.classList.remove('pressed');
-        }
-    }
-    function setBrake(val) {
-        isBrakePressed = val;
-        if (val) {
-            brakeEl.classList.add('pressed');
-            setPower(false);
-        } else {
-            brakeEl.classList.remove('pressed');
-        }
-    }
-
-    powerEl.addEventListener('touchstart', e => { e.preventDefault(); setPower(true); }, { passive: false });
-    powerEl.addEventListener('touchend', e => { e.preventDefault(); setPower(false); }, { passive: false });
-    powerEl.addEventListener('mousedown', () => setPower(true));
-    powerEl.addEventListener('mouseup', () => setPower(false));
-    powerEl.addEventListener('mouseleave', () => setPower(false));
-
-    brakeEl.addEventListener('touchstart', e => { e.preventDefault(); setBrake(true); }, { passive: false });
-    brakeEl.addEventListener('touchend', e => { e.preventDefault(); setBrake(false); }, { passive: false });
-    brakeEl.addEventListener('mousedown', () => setBrake(true));
-    brakeEl.addEventListener('mouseup', () => setBrake(false));
-    brakeEl.addEventListener('mouseleave', () => setBrake(false));
-
-    // Detailed Modern Hypercar & Supercar Renderer
-    function drawHypercar(x, y, w, h, bodyType, primaryColor, secondaryColor, accentColor, trimColor, neonGlow, isTurbo, steerTilt) {
-        ctx.save();
-        ctx.translate(x, y + h / 2);
-        ctx.rotate(steerTilt);
-
-        if (neonGlow) {
-            ctx.shadowColor = accentColor;
-            ctx.shadowBlur = 16;
-        }
-
-        // Wide Performance Tires
-        ctx.fillStyle = '#050811';
-        ctx.fillRect(-w / 2 - 4, -h / 2 + 12, 5, 18);
-        ctx.fillRect(w / 2 - 1, -h / 2 + 12, 5, 18);
-        ctx.fillRect(-w / 2 - 4, h / 2 - 30, 5, 18);
-        ctx.fillRect(w / 2 - 1, h / 2 - 30, 5, 18);
-
-        // Sculpted Hypercar Chassis
-        ctx.fillStyle = primaryColor;
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.30, -h / 2);
-        ctx.lineTo(w * 0.30, -h / 2);
-        ctx.lineTo(w * 0.50, -h * 0.16);
-        ctx.lineTo(w * 0.47, h * 0.44);
-        ctx.lineTo(-w * 0.47, h * 0.44);
-        ctx.lineTo(-w * 0.50, -h * 0.16);
-        ctx.closePath();
-        ctx.fill();
-
-        // Front Splitter & Air Intakes
-        ctx.fillStyle = secondaryColor;
-        ctx.fillRect(-w * 0.38, -h / 2 + 2, w * 0.76, 6);
-
-        // Center Design Stripe / Hood Vent
-        ctx.fillStyle = accentColor;
-        ctx.fillRect(-4, -h / 2 + 6, 8, h * 0.36);
-
-        // Panoramic Cockpit Canopy
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.30, -h * 0.18);
-        ctx.lineTo(w * 0.30, -h * 0.18);
-        ctx.lineTo(w * 0.34, h * 0.16);
-        ctx.lineTo(-w * 0.34, h * 0.16);
-        ctx.closePath();
-        ctx.fill();
-
-        // Glass Highlight Reflection
-        ctx.strokeStyle = trimColor;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Engine Louvers on Rear Deck
-        ctx.fillStyle = secondaryColor;
-        for (let i = 0; i < 3; i++) {
-            ctx.fillRect(-w * 0.24, h * 0.22 + i * 5, w * 0.48, 2.5);
-        }
-
-        // GT Rear Wing Spoiler
-        ctx.fillStyle = '#090d16';
-        ctx.fillRect(-w * 0.53, h * 0.39, w * 1.06, 6);
-        ctx.fillStyle = trimColor;
-        ctx.fillRect(-w * 0.53, h * 0.39, 3.5, 6);
-        ctx.fillRect(w * 0.53 - 3.5, h * 0.39, 3.5, 6);
-
-        // Sharp LED Headlights
-        ctx.fillStyle = '#fef9c3';
-        ctx.fillRect(-w * 0.38, -h / 2 + 4, 8, 3.5);
-        ctx.fillRect(w * 0.38 - 8, -h / 2 + 4, 8, 3.5);
-
-        // Red Brake Light Bar when Braking
-        if (isBrakePressed && steerTilt !== undefined) {
-            ctx.fillStyle = '#ef4444';
-            ctx.shadowColor = '#ef4444';
-            ctx.shadowBlur = 14;
-            ctx.fillRect(-w * 0.42, h * 0.44, w * 0.84, 3.5);
-        }
-
-        // Twin Exhaust Nitro Flames on Power Boost
-        if (isTurbo) {
-            ctx.fillStyle = '#38bdf8';
-            ctx.beginPath();
-            ctx.moveTo(-12, h * 0.46);
-            ctx.lineTo(-7, h * 0.46 + 18 + Math.random() * 10);
-            ctx.lineTo(-2, h * 0.46);
-            ctx.moveTo(2, h * 0.46);
-            ctx.lineTo(7, h * 0.46 + 18 + Math.random() * 10);
-            ctx.lineTo(12, h * 0.46);
-            ctx.fill();
-        }
-
-        ctx.restore();
-    }
-
-    function startRacingGame() {
-        document.getElementById('raceResultOverlay').style.display = 'none';
-        const fs = document.getElementById('racingFullscreen');
-        fs.style.display = 'flex';
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const W = canvas.width;
-        const roadWidth = Math.min(W * 0.84, 370);
-        const roadLeft = (W - roadWidth) / 2;
-
-        playerX = W / 2;
-        playerSpeed = 5.5;
-        playerDistance = 0;
-        levelTargetDistance = 5500 + (selectedLevel * 900);
-        raceEarnedCoins = 0;
-        crashReason = '';
-        nextLevelAdWatched = false;
-        coinsOnRoad = [];
-        hazards = [];
-        rivalCars = [];
-        frameCounter = 0;
-        steeringAngle = 0;
-        isPowerPressed = false;
-        isBrakePressed = false;
-
-        const rivalSpecs = [
-            { type: 'porsche', p: '#e2e8f0', s: '#94a3b8', a: '#ef4444', t: '#ffffff' },
-            { type: 'lambo', p: '#22c55e', s: '#15803d', a: '#facc15', t: '#bbf7d0' },
-            { type: 'bugatti', p: '#3b82f6', s: '#1d4ed8', a: '#38bdf8', t: '#bfdbfe' },
-            { type: 'ferrari', p: '#f97316', s: '#c2410c', a: '#fde047', t: '#fed7aa' },
-            { type: 'jesko', p: '#ec4899', s: '#9d174d', a: '#f472b6', t: '#fbcfe8' }
-        ];
-        const rivalCount = Math.min(5, 2 + Math.floor(selectedLevel / 3));
-        for (let i = 0; i < rivalCount; i++) {
-            const laneOffset = ((i + 1) / (rivalCount + 1)) * roadWidth;
-            const spec = rivalSpecs[i % rivalSpecs.length];
-            rivalCars.push({
-                x: roadLeft + laneOffset,
-                distance: 350 + i * 680,
-                baseSpeed: 5.0 + (selectedLevel * 0.42) + (i * 0.22),
-                type: spec.type,
-                primary: spec.p,
-                secondary: spec.s,
-                accent: spec.a,
-                trim: spec.t
-            });
-        }
-
-        document.getElementById('hudLevel').innerText = selectedLevel;
-        document.getElementById('raceCoins').innerText = state.balance;
-
-        raceRunning = true;
-        gameLoop();
-    }
-
-    function stopRacingGame() {
-        raceRunning = false;
-        if (animFrameId) cancelAnimationFrame(animFrameId);
-        document.getElementById('racingFullscreen').style.display = 'none';
-        document.getElementById('raceResultOverlay').style.display = 'none';
-        updateLevelUI();
-        renderShop();
-    }
-
-    function proceedNextLevel() {
-        if (crashReason) {
-            startRacingGame();
-            return;
-        }
-        if (selectedLevel < 12) {
-            if (!nextLevelAdWatched) {
-                showAdmobRewardedAd('level_win');
-                return;
-            }
-            selectedLevel++;
-            startRacingGame();
-        } else {
-            stopRacingGame();
-        }
-    }
-
-    function triggerAccident(reasonText) {
-        raceRunning = false;
-        if (animFrameId) cancelAnimationFrame(animFrameId);
-        crashReason = reasonText;
-
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.45)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const overlay = document.getElementById('raceResultOverlay');
-        const box = document.getElementById('resultBoxEl');
-        const icon = document.getElementById('resultIcon');
-        const title = document.getElementById('resultTitle');
-        const desc = document.getElementById('resultDesc');
-        const nextBtn = document.getElementById('nextLevelBtn');
-
-        box.classList.add('crash-box');
-        icon.innerText = '💥';
-        title.style.color = '#f87171';
-        title.innerText = 'অ্যাক্সিডেন্ট হয়েছে!';
-        desc.innerHTML = `${reasonText}<br>লেভেল <b>${selectedLevel}</b> আবার <b>প্রথম থেকে</b> শুরু করতে হবে।`;
-        nextBtn.disabled = false;
-        nextBtn.style.display = 'block';
-        nextBtn.className = 'btn btn-warning';
-        nextBtn.innerText = `লেভেল ${selectedLevel} প্রথম থেকে শুরু করুন 🔄`;
-
-        overlay.style.display = 'flex';
-    }
-
-    function finishRaceLevel() {
-        raceRunning = false;
-        if (animFrameId) cancelAnimationFrame(animFrameId);
-        crashReason = '';
-        nextLevelAdWatched = false;
-
-        let rank = 1;
-        rivalCars.forEach(r => {
-            if (r.distance > playerDistance) rank++;
-        });
-
-        const winBonus = rank === 1 ? (15 + selectedLevel * 3) : (5 + selectedLevel);
-        updateBalance(winBonus);
-
-        const overlay = document.getElementById('raceResultOverlay');
-        const box = document.getElementById('resultBoxEl');
-        const icon = document.getElementById('resultIcon');
-        const title = document.getElementById('resultTitle');
-        const desc = document.getElementById('resultDesc');
-        const nextBtn = document.getElementById('nextLevelBtn');
-
-        box.classList.remove('crash-box');
-        title.style.color = '#facc15';
-
-        if (rank === 1) {
-            if (selectedLevel < 12 && state.maxUnlockedLevel === selectedLevel) {
-                state.maxUnlockedLevel = selectedLevel + 1;
-                saveState();
-            }
-            icon.innerText = selectedLevel === 12 ? '👑' : '🏆';
-            title.innerText = selectedLevel === 12 ? 'চ্যাম্পিয়ন! ১২ লেভেল জয়ী!' : `লেভেল ${selectedLevel} বিজয়ী (WIN)!`;
-            desc.innerHTML = `আপনি সবার আগে ফিনিশ লাইন পার হয়েছেন!<br>রেস বোনাস: <b>+${winBonus} কয়েন</b> ও রাস্তার কয়েন: <b>+${raceEarnedCoins}</b>`;
-
-            if (selectedLevel < 12) {
-                nextBtn.style.display = 'block';
-                nextBtn.className = 'btn btn-success';
-                nextBtn.disabled = true;
-                nextBtn.innerText = 'অ্যাড দেখা হচ্ছে... (শেষ হলে পরের লেভেল)';
-                overlay.style.display = 'flex';
-                showAdmobRewardedAd('level_win');
-                return;
-            } else {
-                nextBtn.style.display = 'none';
-            }
-        } else {
-            icon.innerText = '🥈';
-            title.innerText = `পজিশন #${rank} — আবার চেষ্টা করুন!`;
-            desc.innerHTML = `পরের লেভেলে যেতে হলে <b>১ম (1st)</b> হয়ে ফিনিশ লাইন পার হতে হবে।<br>সান্ত্বনা বোনাস: <b>+${winBonus} কয়েন</b>`;
-            nextBtn.disabled = false;
-            nextBtn.style.display = 'block';
-            nextBtn.className = 'btn btn-success';
-            nextBtn.innerText = `লেভেল ${selectedLevel} আবার খেলুন 🔄`;
-        }
-
-        overlay.style.display = 'flex';
-    }
-
-    function gameLoop() {
-        if (!raceRunning) return;
-
-        const carCfg = CATALOG.cars.find(c => c.id === state.equipped.car) || CATALOG.cars[0];
-        const desCfg = CATALOG.designs.find(d => d.id === state.equipped.design) || CATALOG.designs[0];
-        const roadCfg = CATALOG.roads.find(r => r.id === state.equipped.road) || CATALOG.roads[0];
-
-        const normalCruise = 5.6 + carCfg.speedBonus;
-        const maxTurboSpeed = normalCruise * 1.9;
-
-        if (isPowerPressed) {
-            playerSpeed += (maxTurboSpeed - playerSpeed) * 0.08;
-        } else if (isBrakePressed) {
-            playerSpeed += (1.8 - playerSpeed) * 0.14;
-        } else {
-            playerSpeed += (normalCruise - playerSpeed) * 0.06;
-        }
-
-        playerDistance += playerSpeed;
-        document.getElementById('raceSpeed').innerText = Math.round(playerSpeed * 16) + ' km/h';
-
-        const progressPct = Math.min(100, (playerDistance / levelTargetDistance) * 100);
-        document.getElementById('raceProgressFill').style.width = progressPct + '%';
-
-        const W = canvas.width;
-        const H = canvas.height;
-        const roadWidth = Math.min(W * 0.84, 370);
-        const roadLeft = (W - roadWidth) / 2;
-        const roadRight = roadLeft + roadWidth;
-
-        ctx.fillStyle = roadCfg.bg;
-        ctx.fillRect(0, 0, W, H);
-
-        ctx.fillStyle = roadCfg.road;
-        ctx.fillRect(roadLeft, 0, roadWidth, H);
-
-        roadOffset = (roadOffset + playerSpeed) % 70;
-        ctx.fillStyle = roadCfg.curb;
-        ctx.fillRect(roadLeft - 8, 0, 8, H);
-        ctx.fillRect(roadRight, 0, 8, H);
-
-        ctx.strokeStyle = roadCfg.line;
-        ctx.lineWidth = 4;
-        ctx.setLineDash([36, 34]);
-        ctx.lineDashOffset = -roadOffset;
-        ctx.beginPath();
-        ctx.moveTo(roadLeft + roadWidth / 3, 0);
-        ctx.lineTo(roadLeft + roadWidth / 3, H);
-        ctx.moveTo(roadLeft + (roadWidth * 2) / 3, 0);
-        ctx.lineTo(roadLeft + (roadWidth * 2) / 3, H);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        const carW = 46;
-        const carH = 84;
-        const playerScreenY = H - 215;
-
-        const distRemaining = levelTargetDistance - playerDistance;
-        if (distRemaining < H) {
-            const finishY = playerScreenY - distRemaining;
-            const sqSize = 16;
-            const cols = Math.floor(roadWidth / sqSize);
-            for (let r = 0; r < 2; r++) {
-                for (let c = 0; c < cols; c++) {
-                    ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#090d16';
-                    ctx.fillRect(roadLeft + c * sqSize, finishY + r * sqSize, sqSize, sqSize);
-                }
-            }
-        }
-
-        playerX += steeringAngle * (isPowerPressed ? 7.6 : 5.5);
-        if (playerX < roadLeft + carW / 2 + 8) playerX = roadLeft + carW / 2 + 8;
-        if (playerX > roadRight - carW / 2 - 8) playerX = roadRight - carW / 2 - 8;
-
-        frameCounter++;
-        if (frameCounter % 55 === 0) {
-            const laneX = roadLeft + 32 + Math.random() * (roadWidth - 64);
-            coinsOnRoad.push({ x: laneX, y: -35, r: 14 });
-        }
-        const hazardFreq = Math.max(85, 190 - selectedLevel * 8);
-        if (frameCounter % hazardFreq === 0) {
-            const obsX = roadLeft + 38 + Math.random() * (roadWidth - 76);
-            hazards.push({ x: obsX, y: -50, w: 44, h: 22 });
-        }
-
-        for (let i = coinsOnRoad.length - 1; i >= 0; i--) {
-            let c = coinsOnRoad[i];
-            c.y += playerSpeed;
-
-            ctx.beginPath();
-            ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-            ctx.fillStyle = '#facc15';
-            ctx.fill();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#b45309';
-            ctx.stroke();
-
-            ctx.fillStyle = '#78350f';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('৳', c.x, c.y + 4);
-
-            if (Math.abs(c.x - playerX) < (carW / 2 + c.r) && Math.abs(c.y - (playerScreenY + carH / 2)) < (carH / 2 + c.r)) {
-                updateBalance(1);
-                raceEarnedCoins++;
-                coinsOnRoad.splice(i, 1);
-                continue;
-            }
-            if (c.y > H + 40) coinsOnRoad.splice(i, 1);
-        }
-
-        for (let i = hazards.length - 1; i >= 0; i--) {
-            let h = hazards[i];
-            h.y += playerSpeed;
-
-            ctx.fillStyle = '#dc2626';
-            ctx.fillRect(h.x - h.w / 2, h.y - h.h / 2, h.w, h.h);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(h.x - h.w / 2 + 6, h.y - h.h / 2 + 4, 8, h.h - 8);
-            ctx.fillRect(h.x + h.w / 2 - 14, h.y - h.h / 2 + 4, 8, h.h - 8);
-
-            if (Math.abs(h.x - playerX) < (carW / 2 + h.w / 2 - 6) && Math.abs(h.y - (playerScreenY + carH / 2)) < (carH / 2 + h.h / 2 - 6)) {
-                triggerAccident('রাস্তার ব্যারিয়ারে প্রচণ্ড ধাক্কা লেগে গাড়ি অ্যাক্সিডেন্ট করেছে!');
-                return;
-            }
-            if (h.y > H + 50) hazards.splice(i, 1);
-        }
-
-        let currentRank = 1;
-        rivalCars.forEach((rival, idx) => {
-            const gap = playerDistance - rival.distance;
-            let aiSpeed = rival.baseSpeed;
-            if (gap > 650) aiSpeed += 1.2;
-            else if (gap < -650) aiSpeed -= 0.8;
-
-            rival.distance += aiSpeed;
-            rival.x += Math.sin((frameCounter + idx * 55) * 0.022) * 0.75;
-            rival.x = Math.max(roadLeft + carW / 2 + 10, Math.min(roadRight - carW / 2 - 10, rival.x));
-
-            if (rival.distance > playerDistance) currentRank++;
-
-            const relY = playerScreenY - (rival.distance - playerDistance);
-            if (relY > -130 && relY < H + 130) {
-                drawHypercar(rival.x, relY, carW, carH, rival.type, rival.primary, rival.secondary, rival.accent, rival.trim, false, true, 0);
-
-                if (Math.abs(rival.x - playerX) < carW - 8 && Math.abs(relY - playerScreenY) < carH - 12) {
-                    triggerAccident('প্রতিদ্বন্দ্বী গাড়ির সাথে ধাক্কা লেগে অ্যাক্সিডেন্ট হয়েছে!');
-                }
-            }
-        });
-
-        if (!raceRunning) return;
-
-        const rankSuffix = currentRank === 1 ? '1st' : (currentRank === 2 ? '2nd' : (currentRank === 3 ? '3rd' : currentRank + 'th'));
-        document.getElementById('hudRank').innerText = rankSuffix;
-
-        drawHypercar(
-            playerX,
-            playerScreenY,
-            carW,
-            carH,
-            carCfg.bodyType,
-            carCfg.primary,
-            carCfg.secondary,
-            desCfg.accent,
-            desCfg.trim,
-            desCfg.neon,
-            isPowerPressed,
-            steeringAngle * 0.16
-        );
-
-        if (playerDistance >= levelTargetDistance) {
-            finishRaceLevel();
-            return;
-        }
-
-        animFrameId = requestAnimationFrame(gameLoop);
-    }
-
-    window.onload = init;
+  }
+  drawGloss(bBall.x,bBall.y,BR,bBall.col); checkBubbleDescentLimit(); if(bubbleRunning)requestAnimationFrame(bubbleLoop);
+}
+window.addEventListener('resize',()=>{if(document.getElementById('bubbleScreen').classList.contains('active'))setupBubbleCanvasFullScreen();});
+
+/* ================= 4. CHESS ================= */
+const CGL={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},CPV={p:1,n:3,b:3,r:5,q:9,k:100};
+let chB=[],chT='w',chSel=null,chHints=[],chBot=false,capW=[],capB=[],ptsW=0,ptsB=0;
+function startChess(mode){ initAudio();chBot=(mode==='1p');showScreen('chessScreen');chB=[['r','n','b','q','k','b','n','r'],['p','p','p','p','p','p','p','p'],['','','','','','','',''],['','','','','','','',''],['','','','','','','',''],['','','','','','','',''],['P','P','P','P','P','P','P','P'],['R','N','B','Q','K','B','N','R']];chT='w';chSel=null;chHints=[];capW=[];capB=[];ptsW=0;ptsB=0;chRender(); }
+function chW(p){return p&&p===p.toUpperCase();} function chOwn(p,t){return p&&(t==='w'?chW(p):!chW(p));}
+function chMoves(r,c){ const p=chB[r][c];if(!p)return[];const t=chW(p)?'w':'b',l=p.toLowerCase(),res=[];const add=(nr,nc)=>{if(nr<0||nr>7||nc<0||nc>7||chOwn(chB[nr][nc],t))return false;res.push([nr,nc]);return!chB[nr][nc];};if(l==='p'){const d=t==='w'?-1:1;if(chB[r+d]&&!chB[r+d][c]){res.push([r+d,c]);if((t==='w'?r===6:r===1)&&!chB[r+2*d][c])res.push([r+2*d,c]);}if(chB[r+d]&&chB[r+d][c-1]&&!chOwn(chB[r+d][c-1],t))res.push([r+d,c-1]);if(chB[r+d]&&chB[r+d][c+1]&&!chOwn(chB[r+d][c+1],t))res.push([r+d,c+1]);}else if(l==='n')[[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(([dr,dc])=>add(r+dr,c+dc));else if(l==='k')for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)add(r+dr,c+dc);else{const dirs=[];if(l==='r'||l==='q')dirs.push([1,0],[-1,0],[0,1],[0,-1]);if(l==='b'||l==='q')dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);dirs.forEach(([dr,dc])=>{let nr=r+dr,nc=c+dc;while(add(nr,nc)){nr+=dr;nc+=dc;}});}return res; }
+function chMove(r1,c1,r2,c2){ const cap=chB[r2][c2];if(cap){playCarromHit(3);if(chT==='w'){capW.push(CGL[cap]);ptsW+=CPV[cap.toLowerCase()];}else{capB.push(CGL[cap]);ptsB+=CPV[cap.toLowerCase()];}}else tone(520,0.06);let piece=chB[r1][c1];if(piece==='P'&&r2===0)piece='Q';if(piece==='p'&&r2===7)piece='q';chB[r2][c2]=piece;chB[r1][c1]='';chSel=null;chHints=[];if(cap&&cap.toLowerCase()==='k'){chRender();updateBalance(15);return showWinner(`🏆 ${chT==='w'?'WHITE':'BLACK'} WINS!`,'+15 🪙');}chT=chT==='w'?'b':'w';chRender();if(chBot&&chT==='b')setTimeout(()=>{const all=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(chOwn(chB[r][c],'b'))chMoves(r,c).forEach(([nr,nc])=>all.push({r,c,nr,nc,s:(chB[nr][nc]?CPV[chB[nr][nc].toLowerCase()]:0)+Math.random()*1.6}));if(!all.length)return;all.sort((a,b)=>b.s-a.s);const p=all[0];chMove(p.r,p.c,p.nr,p.nc);},450); }
+function chRender(){ document.getElementById('chessTurn').textContent=chT==='w'?"White's Turn":(chBot?'AI Thinking...':"Black's Turn");document.getElementById('capWhite').textContent=capW.join('');document.getElementById('capBlack').textContent=capB.join('');document.getElementById('ptsWhite').textContent=ptsW+' pts';document.getElementById('ptsBlack').textContent=ptsB+' pts';const b=document.getElementById('chessBoard');b.innerHTML='';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=document.createElement('div');sq.className='csq '+((r+c)%2?'dark':'light');if(chSel&&chSel[0]===r&&chSel[1]===c)sq.classList.add('sel');if(chHints.some(([hr,hc])=>hr===r&&hc===c))sq.classList.add('hint');sq.textContent=CGL[chB[r][c]]||'';sq.onclick=()=>{if(chBot&&chT==='b')return;if(chSel&&chHints.some(([hr,hc])=>hr===r&&hc===c))return chMove(chSel[0],chSel[1],r,c);if(chOwn(chB[r][c],chT)){chSel=[r,c];chHints=chMoves(r,c);}else{chSel=null;chHints=[];}chRender();};b.appendChild(sq);} }
+
+window.onload = () => {
+  document.getElementById('userBalance').innerText = state.balance; document.getElementById('userEmail').value = state.email;
+  document.getElementById('savedPhone').value = state.phone; document.getElementById('withdrawAccount').value = state.phone;
+  const bse = document.getElementById('bubbleSavedStatus'); if (bse) bse.innerText = 'Lvl ' + (parseInt(localStorage.getItem('bubble_saved_level')) || 1);
+  refreshWithdrawUI(); updateLevelUI(); updateSelectedPreview(); renderShop();
+};
 </script>
 </body>
 </html>
