@@ -138,9 +138,6 @@
 
   .form-box { width: 100%; max-width: 400px; margin: 0 auto; background: rgba(15,23,42,0.85); border: 1px solid #334155; border-radius: 16px; padding: 16px; }
   .form-control { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin: 6px 0 12px; }
-  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 3000; visibility: hidden; opacity: 0; transition: 0.25s; }
-  .modal.active { visibility: visible; opacity: 1; }
-  .modal-content { background: #1e293b; padding: 22px; border-radius: 14px; text-align: center; width: 86%; max-width: 350px; border: 1px solid #38bdf8; }
 </style>
 </head>
 <body>
@@ -152,7 +149,6 @@
       <div class="hub-wallet-bal">🪙 <span id="userBalance">0</span></div>
     </div>
     <div class="hub-wallet-actions">
-      <button class="mini-pill" onclick="showAdmobRewardedAd('manual')">📺 +10</button>
       <button class="mini-pill gold" onclick="showScreen('withdrawScreen')">উইথড্র</button>
       <button class="mini-pill" onclick="showScreen('profileScreen')">👤</button>
     </div>
@@ -162,7 +158,7 @@
   <div class="hub-grid">
     <div class="game-card racing" onclick="showScreen('racingGarageScreen')">
       <div class="g-icon">🏎️</div>
-      <div class="g-info"><h3>Hyper Car Racing</h3><span>24 Levels • Hardcore AI • Ad Next Level</span></div>
+      <div class="g-info"><h3>Hyper Car Racing</h3><span>24 Levels • Hardcore AI • Pro Track</span></div>
       <div class="g-badge">PLAY</div>
     </div>
     <div class="game-card ludo" onclick="openGameMenu('ludoMenu')">
@@ -228,12 +224,12 @@
   <div class="top-bar">
     <button class="btn-sm" onclick="goHub()">⬅ HUB</button>
     <div class="status-txt">🏁 হাইপার কার রেসিং (২৪ লেভেল)</div>
-    <button class="btn-sm" onclick="showAdmobRewardedAd('manual')">+10 🪙</button>
+    <span style="width:50px;"></span>
   </div>
   <div class="hero-card">
     <div style="font-size: 40px;" id="heroCarEmoji">🏎️</div>
     <h3 style="font-size: 16px; color: #f8fafc; margin-top: 3px;">লং-ট্র্যাক হাইপার রেসিং (হার্ডকোর)</h3>
-    <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">১–১২: প্রো ট্র্যাক • ১৩–২৪: এক্সট্রিম হার্ডকোর (অ্যাড শেষ হলে পরের লেভেল)</p>
+    <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">১–১২: প্রো ট্র্যাক • ১৩–২৪: এক্সট্রিম হার্ডকোর</p>
     <div class="level-selector-bar">
       <button class="lvl-nav-btn" id="prevLvlBtn" onclick="changeSelectedLevel(-1)">◀</button>
       <div>
@@ -405,15 +401,6 @@
   </div>
 </div>
 
-<div id="adModal" class="modal">
-  <div class="modal-content">
-    <h3 id="modalTitle" style="color:#38bdf8; margin-bottom:10px;">বিজ্ঞাপন লোড হচ্ছে...</h3>
-    <p id="modalBody" style="font-size:14px; color:#cbd5e1; margin-bottom:15px;">অনুগ্রহ করে অপেক্ষা করুন।</p>
-    <div id="modalTimer" style="font-size:24px; font-weight:bold; color:#f59e0b; margin-bottom:15px;">10</div>
-    <button id="modalCloseBtn" class="btn btn-primary" style="display:none;" onclick="closeModal()">বন্ধ করুন</button>
-  </div>
-</div>
-
 <script>
 let soundOn = true;
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -444,7 +431,6 @@ function goHub() {
 }
 function showWinner(title, sub) { playPocketSound(); document.getElementById('winTitle').textContent = title; document.getElementById('winSub').textContent = sub; openGameMenu('winModal'); }
 
-const ADMOB_AD_UNIT_ID = "ca-app-pub-7380822806111467/6634402436";
 const CATALOG = {
   cars: [
     { id: 'car1', name: 'Ferrari SF90', icon: '🏎️', price: 0, speedBonus: 0, primary: '#e11d48', secondary: '#881337', bodyType: 'ferrari' },
@@ -476,7 +462,7 @@ let state = {
   equipped: JSON.parse(localStorage.getItem('equipped_items')) || { car: 'car1', design: 'des1', road: 'road1' },
   maxUnlockedLevel: Math.min(MAX_RACE_LEVELS, Math.max(1, parseInt(localStorage.getItem('max_unlocked_level')) || 1))
 };
-let selectedLevel = state.maxUnlockedLevel, currentShopCategory = 'cars', adPurpose = 'manual', nextLevelAdWatched = false;
+let selectedLevel = state.maxUnlockedLevel, currentShopCategory = 'cars';
 function saveState() { localStorage.setItem('user_balance', state.balance); localStorage.setItem('unlocked_items', JSON.stringify(state.unlocked)); localStorage.setItem('equipped_items', JSON.stringify(state.equipped)); localStorage.setItem('max_unlocked_level', state.maxUnlockedLevel); }
 function updateBalance(amt) {
   state.balance = Math.max(0, state.balance + amt);
@@ -531,15 +517,6 @@ function submitWithdrawal() {
   updateBalance(-amount); state.pendingWithdraw = true; localStorage.setItem('pending_withdraw', 'true'); refreshWithdrawUI();
   alert(`${method} নম্বর ${account}-এ রিকোয়েস্ট জমা হয়েছে। ১০ দিনের মধ্যে পেমেন্ট হয়ে যাবে।`);
 }
-function showAdmobRewardedAd(purpose = 'manual') { adPurpose = purpose; if (window.Android && typeof window.Android.showRewardedAd === 'function') window.Android.showRewardedAd(ADMOB_AD_UNIT_ID); else showSimulatedAd(); }
-function onRewardedAdCompleted() { updateBalance(10); if (adPurpose === 'level_win') { nextLevelAdWatched = true; const nextBtn = document.getElementById('nextLevelBtn'); if (selectedLevel < MAX_RACE_LEVELS) { nextBtn.disabled = false; nextBtn.innerText = `লেভেল ${selectedLevel + 1} শুরু করুন ➡️`; } } }
-function showSimulatedAd() {
-  const modal = document.getElementById('adModal'), timerEl = document.getElementById('modalTimer'), closeBtn = document.getElementById('modalCloseBtn'), titleEl = document.getElementById('modalTitle'), bodyEl = document.getElementById('modalBody');
-  titleEl.innerText = "বিজ্ঞাপন চলছে..."; bodyEl.innerText = "অ্যাড শেষ হওয়ার পরেই পরের লেভেলে যেতে পারবেন।"; timerEl.style.display = 'block'; closeBtn.style.display = 'none'; modal.classList.add('active');
-  let left = 10; timerEl.innerText = left;
-  const interval = setInterval(() => { left--; timerEl.innerText = left; if (left <= 0) { clearInterval(interval); updateBalance(10); if (adPurpose === 'level_win') { nextLevelAdWatched = true; const nextBtn = document.getElementById('nextLevelBtn'); if (selectedLevel < MAX_RACE_LEVELS) { nextBtn.disabled = false; nextBtn.innerText = `লেভেল ${selectedLevel + 1} শুরু করুন ➡️`; } } titleEl.innerText = "অ্যাড সম্পন্ন হয়েছে!"; bodyEl.innerText = "+10 কয়েন যুক্ত হয়েছে।"; closeBtn.style.display = 'block'; } }, 1000);
-}
-function closeModal() { document.getElementById('adModal').classList.remove('active'); }
 
 /* ================= RACING ================= */
 let raceRunning = false, animFrameId = null, steeringAngle = 0, isPowerPressed = false, isBrakePressed = false;
@@ -589,7 +566,7 @@ function startRacingGame() {
   canvas.width = window.innerWidth; canvas.height = window.innerHeight;
   const W = canvas.width, roadWidth = Math.min(W * 0.84, 370), roadLeft = (W - roadWidth) / 2;
   playerX = W / 2; playerSpeed = 5.8; playerDistance = 0; levelTargetDistance = 5800 + (selectedLevel * 950) + (selectedLevel > 12 ? 2500 : 0);
-  raceEarnedCoins = 0; crashReason = ''; nextLevelAdWatched = false; coinsOnRoad = []; hazards = []; rivalCars = []; frameCounter = 0; roadCurve = 0;
+  raceEarnedCoins = 0; crashReason = ''; coinsOnRoad = []; hazards = []; rivalCars = []; frameCounter = 0; roadCurve = 0;
   const rivalSpecs = [{ type: 'porsche', p: '#e2e8f0', s: '#94a3b8', a: '#ef4444', t: '#ffffff' }, { type: 'lambo', p: '#22c55e', s: '#15803d', a: '#facc15', t: '#bbf7d0' }, { type: 'bugatti', p: '#3b82f6', s: '#1d4ed8', a: '#38bdf8', t: '#bfdbfe' }];
   const rivalCount = Math.min(7, 2 + Math.floor(selectedLevel / 3));
   for (let i = 0; i < rivalCount; i++) {
@@ -600,7 +577,15 @@ function startRacingGame() {
   raceRunning = true; gameLoop();
 }
 function stopRacingGame() { raceRunning = false; if (animFrameId) cancelAnimationFrame(animFrameId); document.getElementById('racingFullscreen').style.display = 'none'; document.getElementById('raceResultOverlay').style.display = 'none'; updateLevelUI(); renderShop(); }
-function proceedNextLevel() { if (crashReason) { startRacingGame(); return; } if (selectedLevel < MAX_RACE_LEVELS) { if (!nextLevelAdWatched) { showAdmobRewardedAd('level_win'); return; } selectedLevel++; startRacingGame(); } else stopRacingGame(); }
+function proceedNextLevel() {
+  if (crashReason) { startRacingGame(); return; }
+  if (selectedLevel < MAX_RACE_LEVELS) {
+    selectedLevel++;
+    startRacingGame();
+  } else {
+    stopRacingGame();
+  }
+}
 function triggerAccident(reasonText) {
   raceRunning = false; if (animFrameId) cancelAnimationFrame(animFrameId); crashReason = reasonText; tone(120, 0.25, 'sawtooth', 0.2);
   const overlay = document.getElementById('raceResultOverlay'), box = document.getElementById('resultBoxEl'), nextBtn = document.getElementById('nextLevelBtn');
@@ -611,7 +596,7 @@ function triggerAccident(reasonText) {
   overlay.style.display = 'flex';
 }
 function finishRaceLevel() {
-  raceRunning = false; if (animFrameId) cancelAnimationFrame(animFrameId); crashReason = ''; nextLevelAdWatched = false;
+  raceRunning = false; if (animFrameId) cancelAnimationFrame(animFrameId); crashReason = '';
   let rank = 1; rivalCars.forEach(r => { if (r.distance > playerDistance) rank++; });
   const winBonus = rank === 1 ? (18 + selectedLevel * 4) : (5 + selectedLevel); updateBalance(winBonus);
   const overlay = document.getElementById('raceResultOverlay'), box = document.getElementById('resultBoxEl'), nextBtn = document.getElementById('nextLevelBtn'), title = document.getElementById('resultTitle');
@@ -620,12 +605,16 @@ function finishRaceLevel() {
     if (selectedLevel < MAX_RACE_LEVELS && state.maxUnlockedLevel === selectedLevel) { state.maxUnlockedLevel = selectedLevel + 1; saveState(); }
     document.getElementById('resultIcon').innerText = '🏆'; title.innerText = `লেভেল ${selectedLevel} বিজয়ী!`;
     document.getElementById('resultDesc').innerHTML = `বোনাস: <b>+${winBonus} কয়েন</b> • রোড কয়েন: <b>+${raceEarnedCoins}</b>`;
-    if (selectedLevel < MAX_RACE_LEVELS) { nextBtn.style.display = 'block'; nextBtn.className = 'btn btn-success'; nextBtn.disabled = true; nextBtn.innerText = 'অ্যাড দেখা হচ্ছে...'; overlay.style.display = 'flex'; showAdmobRewardedAd('level_win'); return; }
-    else nextBtn.style.display = 'none';
+    if (selectedLevel < MAX_RACE_LEVELS) {
+      nextBtn.style.display = 'block'; nextBtn.className = 'btn btn-success'; nextBtn.disabled = false;
+      nextBtn.innerText = `লেভেল ${selectedLevel + 1} শুরু করুন ➡️`;
+    } else {
+      nextBtn.style.display = 'none';
+    }
   } else {
     document.getElementById('resultIcon').innerText = '🥈'; title.innerText = `পজিশন #${rank}`;
     document.getElementById('resultDesc').innerHTML = `১ম হতে হবে। বোনাস: <b>+${winBonus}</b>`;
-    nextBtn.disabled = false; nextBtn.style.display = 'block'; nextBtn.innerText = `লেভেল ${selectedLevel} আবার খেলুন 🔄`;
+    nextBtn.disabled = false; nextBtn.style.display = 'block'; nextBtn.className = 'btn btn-success'; nextBtn.innerText = `লেভেল ${selectedLevel} আবার খেলুন 🔄`;
   }
   overlay.style.display = 'flex';
 }
@@ -754,7 +743,6 @@ function initBubbleShooter(){
     if(pat==='PILLARS')place=(c%3!==1)||r<2; else if(pat==='DIAMOND')place=Math.abs(c-4.5)+r*0.7<5.4; else if(pat==='ARCH')place=r<6-Math.abs(c-4.5)*0.65; else if(pat==='CHECKER')place=(r+c)%2===0||r<2; else if(pat==='WAVE')place=r<5+Math.round(Math.sin(c*0.9));
     if(place)bGrid[r][c]=BCOLS[pat==='RAINBOW'?(c%colCount):((r*2+c+bLvl)%colCount)];
   }
-  // Place 2-3 scattered BOMB bubbles in the grid
   const bombSpots=[[2,1],[3,4],[4,8]];
   bombSpots.forEach(([br,bc])=>{ if(bGrid[br]&&bGrid[br][bc])bGrid[br][bc]='BOMB'; });
   bBall={x:VW/2,y:SHOOTER_Y,vx:0,vy:0,col:BCOLS[Math.floor(Math.random()*colCount)],m:false};
@@ -799,7 +787,6 @@ function popMatchesAndFloating(r,c){
 bCanvas.addEventListener('pointerdown',e=>{
   if(!bubbleRunning)return;
   const r=bCanvas.getBoundingClientRect(), px=(e.clientX-r.left)*(VW/r.width), py=(e.clientY-r.top)*(VH/r.height);
-  // Direct tap on a bomb bubble detonates it immediately
   for(let rr=0;rr<bGrid.length;rr++)for(let cc=0;cc<COLS;cc++){
     if(bGrid[rr]?.[cc]==='BOMB'){
       const bx=GX+cc*DX, by=GY+rr*DY+bDropOffset;
